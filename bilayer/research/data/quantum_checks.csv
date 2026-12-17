@@ -1,0 +1,15 @@
+check,max_abs_residual
+arbitrary-state phase,1.38777878078145e-16
+arbitrary-state count,5.55111512312578e-16
+arbitrary-state Bell floor,0
+joint projector fidelity,2.22116167677095e-16
+CHSH axes,5.13478148889135e-16
+one-dimer PPT,0
+orthogonal number flags,8.88178419700125e-16
+spin product means,1.27675647831893e-15
+dimer likelihood vs direct counting,8.88178419700125e-16
+charge information lower inequality,0
+charge information upper inequality,0
+q-label phase identity,6.50333926369705e-16
+zero mean current,5.55111512312578e-17
+transverse susceptibility,2.22044604925031e-16

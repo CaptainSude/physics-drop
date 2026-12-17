@@ -1,0 +1,9 @@
+# Preserve byte checksums of the two standalone packages on every platform.
+laughlin/lean/** -text
+bilayer/research/** -text
+*.pdf binary
+*.svg text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+laughlin/lean/OAI/** linguist-vendored
+bilayer/research/data/** linguist-generated

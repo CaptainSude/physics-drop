@@ -1,0 +1,51 @@
+import Laughlin
+
+/-! # Inspect the measured quantities and the public statements -/
+
+#print OAI.LaughlinFock.annihilator
+#check OAI.LaughlinFock.pairCoefficient_eq
+#print OAI.LaughlinFock.pairAnnihilator
+#print OAI.LaughlinFock.hamiltonian
+#print OAI.LaughlinFock.gammaStar
+#print OAI.LaughlinFock.FockInequality
+#check OAI.LaughlinFock.thm_fock
+#check OAI.FockCheck.LaughlinFock.same_matrix
+#check Laughlin.Occupied.Link.hamiltonian_eq
+#check Laughlin.Occupied.Source.verified
+#check Laughlin.Occupied.Source.bulk
+#print Laughlin.Occupied.Source.unperturbed
+#print Laughlin.Occupied.Source.bound
+#print Laughlin.Occupied.Source.operator
+#print Laughlin.Occupied.Lab.hamiltonian
+#print Laughlin.Occupied.Lab.records
+#print Laughlin.Fock.field
+#print Laughlin.Fock.pinned
+#print Laughlin.Fock.act
+#print Laughlin.Fock.records
+#check Laughlin.Fock.pinned_eq
+#check Laughlin.Fock.records_iff
+#check Laughlin.Fock.conservation
+#print Laughlin.Fock.affineField
+#check Laughlin.Fock.evaluate.eq_1
+#check Laughlin.Fock.evaluate.eq_2
+#check Laughlin.Fock.evaluate_eq
+#check Laughlin.Fock.wave_formula
+#print Laughlin.Fock.prepared
+#print Laughlin.Braid.phase
+#print Laughlin.Braid.circle
+#print Laughlin.Braid.exchange
+#print Laughlin.Braid.control
+#print Laughlin.Fock.waveRecords
+#check Laughlin.Fock.equivalence
+#check Laughlin.Fock.estimate
+#check Laughlin.Fock.exchange
+#check Laughlin.Fock.exchange_limit
+#check Laughlin.Fock.unit_exchange
+
+#check Laughlin.Statistics.recorded
+#check Laughlin.Statistics.recorded_limit
+#check Laughlin.Statistics.realized_exchange
+#check Laughlin.Statistics.winding
+#check Laughlin.Statistics.closed
+#check Laughlin.Statistics.six
+#check Laughlin.Statistics.agree

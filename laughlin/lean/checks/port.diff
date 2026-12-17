@@ -1,0 +1,1635 @@
+--- a/OAI/Analysis/LaughlinFock/AllowanceOrbit.lean
++++ b/OAI/Analysis/LaughlinFock/AllowanceOrbit.lean
+@@ -17,7 +17,7 @@
+     fockAverage Q (partialHamiltonian Q P) =
+       ((P : ℂ) / ((2*Q-1 : ℕ) : ℂ)) • hamiltonian Q := by
+   have h := fockAverage_pair_family hQ (fun p : Fin P => p.val)
+-    (by intro p; have := p.isLt; omega)
++    (by intro p; have := p.isLt; dsimp only; omega)
+   simpa only [Fintype.card_fin, partialHamiltonian,
+     Fin.sum_univ_eq_sum_range (fun p => (pairAnnihilator Q p)ᴴ * pairAnnihilator Q p) P] using h
+ 
+@@ -49,7 +49,7 @@
+     have he := fockAverage_posSemidef Q _ (highestFourAnnihilator_pair_posSemidef hd)
+     rw [map_sub, fockAverage_pair_family (by omega : 1 ≤ Q)
+       (fun b : FourHighestShell Q D => b.val.1.val)
+-      (by intro b; have := b.val.1.isLt; omega)] at he
++      (by intro b; have := b.val.1.isLt; dsimp only; omega)] at he
+     have hs := he.smul (show (0:ℂ) ≤ ((2*Q-1 : ℕ) : ℂ) by exact_mod_cast Nat.zero_le _)
+     have hn : ((2*Q-1 : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (show 2*Q-1 ≠ 0 by omega)
+     simpa only [smul_sub, smul_smul, mul_div_cancel₀ _ hn] using hs
+--- a/OAI/Analysis/LaughlinFock/AveragedOperators.lean
++++ b/OAI/Analysis/LaughlinFock/AveragedOperators.lean
+@@ -81,51 +81,9 @@
+   rw [matrixConjugationAverage, matrixIntegral_trace μ hI]
+   have ht (g : G) : (U g * M * (U g)ᴴ).trace = M.trace := by
+     rw [Matrix.trace_mul_cycle, hU, Matrix.one_mul]
+-  simp only [ht, integral_const, probReal_univ, one_smul]
++  simp only [ht, integral_const, measureReal_univ_eq_one, one_smul]
+ 
+  
+-def matrixRepresentation {G ι : Type*} [Monoid G] [Fintype ι] [DecidableEq ι]
+-    (U : G →* Matrix ι ι ℂ) : Representation ℂ G (ι → ℂ) :=
+-  (Matrix.toLinAlgEquiv' : Matrix ι ι ℂ ≃ₐ[ℂ] Module.End ℂ (ι → ℂ)).toMonoidHom.comp U
+-
+- 
+-theorem matrix_scalar_of_commutes {G ι : Type*} [Monoid G] [Fintype ι] [DecidableEq ι]
+-    (U : G →* Matrix ι ι ℂ) [Representation.IsIrreducible (matrixRepresentation U)]
+-    (A : Matrix ι ι ℂ) (hA : ∀ g, A * U g = U g * A) : ∃ z : ℂ, A = z • 1 := by
+-  let ρ := matrixRepresentation U
+-  let f : Representation.IntertwiningMap ρ ρ :=
+-    { toLinearMap := Matrix.toLin' A
+-      isIntertwining' g := by
+-        change Matrix.toLin' A ∘ₗ Matrix.toLin' (U g) = Matrix.toLin' (U g) ∘ₗ Matrix.toLin' A
+-        simp only [← Matrix.toLin'_mul, hA] }
+-  obtain ⟨z, hz⟩ :=
+-    (Representation.IsIrreducible.algebraMap_intertwiningMap_bijective_of_isAlgClosed
+-      (ρ := ρ)).surjective f
+-  refine ⟨z, ?_⟩
+-  apply Matrix.toLin'.injective
+-  have hz' := congrArg Representation.IntertwiningMap.toLinearMap hz
+-  rw [Representation.IntertwiningMap.algebraMap_apply,
+-    Representation.IntertwiningMap.toLinearMap_smul] at hz'
+-  change z • LinearMap.id = Matrix.toLin' A at hz'
+-  simpa only [map_smul, Matrix.toLin'_one] using hz'.symm
+-
+- 
+-
+-theorem schur_matrix_average {G ι : Type*}
+-    [Group G] [MeasurableSpace G] [MeasurableMul G] [Fintype ι] [DecidableEq ι]
+-    [Nonempty ι] (μ : Measure G) [μ.IsMulLeftInvariant] [IsProbabilityMeasure μ]
+-    (U : G →* Matrix ι ι ℂ) [Representation.IsIrreducible (matrixRepresentation U)]
+-    (hU : ∀ g, (U g)ᴴ * U g = 1) (M : Matrix ι ι ℂ)
+-    (hI : Integrable (fun g => U g * M * (U g)ᴴ) μ) :
+-    matrixConjugationAverage μ U M = (M.trace / (Fintype.card ι : ℂ)) • 1 := by
+-  obtain ⟨z, hz⟩ := matrix_scalar_of_commutes U _
+-    (matrixConjugationAverage_commutes μ U hU M hI)
+-  have ht := matrixConjugationAverage_trace μ (U : G → Matrix ι ι ℂ) hU M hI
+-  rw [hz, Matrix.trace_smul, Matrix.trace_one, smul_eq_mul] at ht
+-  have hn : (Fintype.card ι : ℂ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+-  have he : z = M.trace / (Fintype.card ι : ℂ) := (eq_div_iff hn).mpr ht
+-  rw [hz, he]
+-
+ end LaughlinFock
+ end
+ 
+--- a/OAI/Analysis/LaughlinFock/Averaging.lean
++++ b/OAI/Analysis/LaughlinFock/Averaging.lean
+@@ -46,7 +46,7 @@
+ 
+ theorem rotationEvaluation_unitary (j : J) (g : rotationGroup X hX) :
+     (rotationEvaluation X hX j g)ᴴ * rotationEvaluation X hX j g = 1 := by
+-  exact Unitary.star_mul_self_of_mem (g.val j).property
++  exact unitary.star_mul_self_of_mem (g.val j).property
+ 
+  
+ 
+@@ -96,7 +96,7 @@
+     rotationAverage X hX j 1 = 1 := by
+   have hU (g : rotationGroup X hX) :
+       rotationEvaluation X hX j g * (rotationEvaluation X hX j g)ᴴ = 1 :=
+-    Unitary.mul_star_self_of_mem (g.val j).property
++    unitary.mul_star_self_of_mem (g.val j).property
+   simp [rotationAverage, matrixConjugationAverage, hU]
+ 
+ theorem rotationAverage_add (j : J) (M N : Matrix (I j) (I j) ℂ) :
+--- a/OAI/Analysis/LaughlinFock/BesselComparison.lean
++++ b/OAI/Analysis/LaughlinFock/BesselComparison.lean
+@@ -155,7 +155,7 @@
+     (∑ n ∈ Finset.range (D+1), (n+1)/2) = (D+1)^2/4 := by
+   induction D using Nat.twoStepInduction with
+   | zero => norm_num
+-  | one => norm_num
++  | one => decide
+   | more D ih _ =>
+     rw [show D+2+1 = (D+1)+1+1 by omega,
+       Finset.sum_range_succ, Finset.sum_range_succ, ih]
+--- a/OAI/Analysis/LaughlinFock/Certificate05Data.lean
++++ b/OAI/Analysis/LaughlinFock/Certificate05Data.lean
+@@ -2,6 +2,9 @@
+ import OAI.Analysis.LaughlinFock.Compat
+ import OAI.Analysis.LaughlinFock.FasterTrace
+ import OAI.Analysis.LaughlinFock.LDL
++
++-- Run the numerical proofs one at a time to limit peak memory.
++set_option Elab.async false
+ 
+ namespace OAI
+ 
+--- a/OAI/Analysis/LaughlinFock/Certificate07Data.lean
++++ b/OAI/Analysis/LaughlinFock/Certificate07Data.lean
+@@ -2,6 +2,9 @@
+ import OAI.Analysis.LaughlinFock.Compat
+ import OAI.Analysis.LaughlinFock.FasterTrace
+ import OAI.Analysis.LaughlinFock.LDL
++
++-- Run the numerical proofs one at a time to limit peak memory.
++set_option Elab.async false
+ 
+ namespace OAI
+ 
+--- a/OAI/Analysis/LaughlinFock/CopyNormalization.lean
++++ b/OAI/Analysis/LaughlinFock/CopyNormalization.lean
+@@ -23,7 +23,7 @@
+     rcases lt_trichotomy i j with h | rfl | h
+     · simp [h, not_lt.mpr h.le]
+     · simp [hdiag]
+-    · simp only [ite_eq_left h, ite_eq_right (not_lt.mpr h.le), zero_add, hf i j, hg i j, neg_mul_neg]
++    · simp only [if_pos h, if_neg (not_lt.mpr h.le), zero_add, hf i j, hg i j, neg_mul_neg]
+   have hsum : (∑ i : Orbital Q, ∑ j : Orbital Q, f i j * g i j) =
+       2 * ∑ i : Orbital Q, ∑ j : Orbital Q, if i < j then f i j * g i j else 0 := by
+     calc
+@@ -167,9 +167,9 @@
+   · by_cases ht : p+j+k=T
+     · let a : Fin (2*Q-2*r+1) := ⟨j+k-r, by omega⟩
+       rw [Finset.sum_eq_single a]
+-      · rw [sphericalCopyCoefficient, ite_eq_left ⟨hor, hr, hD, hjk, ht⟩]
+-        rw [coupledVector, ite_eq_left (show p+a.val = D-r+(T-D) by dsimp [a]; omega),
+-          coupledVector, ite_eq_left (show j+k = r+a.val by dsimp [a]; omega)]
++      · rw [sphericalCopyCoefficient, if_pos ⟨hor, hr, hD, hjk, ht⟩]
++        rw [coupledVector, if_pos (show p+a.val = D-r+(T-D) by dsimp [a]; omega),
++          coupledVector, if_pos (show j+k = r+a.val by dsimp [a]; omega)]
+         dsimp [a]
+         ring
+       · intro a' _ hne
+@@ -179,20 +179,20 @@
+           apply Fin.ext
+           dsimp [a]
+           omega
+-        simp only [coupledVector, ite_eq_right he, mul_zero]
++        simp only [coupledVector, if_neg he, mul_zero]
+       · simp
+-    · rw [sphericalCopyCoefficient, ite_eq_right (by tauto)]
++    · rw [sphericalCopyCoefficient, if_neg (by tauto)]
+       apply Finset.sum_eq_zero
+       intro a _
+       by_cases he : j+k = r+a.val
+       · have he' : p+a.val ≠ D-r+(T-D) := by omega
+-        simp only [coupledVector, ite_eq_right he', zero_mul]
+-      · simp only [coupledVector, ite_eq_right he, mul_zero]
+-  · rw [sphericalCopyCoefficient, ite_eq_right (by tauto)]
++        simp only [coupledVector, if_neg he', zero_mul]
++      · simp only [coupledVector, if_neg he, mul_zero]
++  · rw [sphericalCopyCoefficient, if_neg (by tauto)]
+     apply Finset.sum_eq_zero
+     intro a _
+     have he : j+k ≠ r+a.val := by omega
+-    simp only [coupledVector, ite_eq_right he, mul_zero]
++    simp only [coupledVector, if_neg he, mul_zero]
+ 
+  
+ 
+--- a/OAI/Analysis/LaughlinFock/CopyVectors.lean
++++ b/OAI/Analysis/LaughlinFock/CopyVectors.lean
+@@ -80,6 +80,7 @@
+   unfold composedFourAnnihilator
+   apply Finset.sum_congr rfl
+   intro b _
++  dsimp only
+   rw [← composedCoupledVector_eq_sphericalCopy hr (le_refl D) hD r.property b]
+   simp only [Nat.sub_self]
+ 
+--- a/OAI/Analysis/LaughlinFock/CoupledLie.lean
++++ b/OAI/Analysis/LaughlinFock/CoupledLie.lean
+@@ -37,7 +37,7 @@
+     · simp
+   · have he : i.val=n := by omega
+     have hz (b : Fin (n+1)) : b.val ≠ i.val+1 := by omega
+-    simp only [Matrix.conjTranspose_apply, spinLowerMatrix, ite_eq_right (hz _)]
++    simp only [Matrix.conjTranspose_apply, spinLowerMatrix, if_neg (hz _)]
+     simp [he]
+ 
+ theorem sum_spinLower (n : ℕ) (j : Fin (n+1)) (f : ℕ → ℂ) :
+--- a/OAI/Analysis/LaughlinFock/ExchangeSpectrum.lean
++++ b/OAI/Analysis/LaughlinFock/ExchangeSpectrum.lean
+@@ -23,8 +23,8 @@
+   by_cases ht : i+j=1
+   · have hcases : (i=0 ∧ j=1) ∨ (i=1 ∧ j=0) := by omega
+     rcases hcases with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> simp [sphericalPairCoefficient, hq]
+-  · simp only [sphericalPairCoefficient, zero_add, ite_eq_right ht]
+-    rw [ite_eq_right (by omega : ¬(i=1 ∧ j=0)), ite_eq_right (by omega : ¬(i=0 ∧ j=1))]
++  · simp only [sphericalPairCoefficient, zero_add, if_neg ht]
++    rw [if_neg (by omega : ¬(i=1 ∧ j=0)), if_neg (by omega : ¬(i=0 ∧ j=1))]
+     ring
+ 
+ theorem pairCoupled_top {Q : ℕ} (hQ : 1 ≤ Q) (i j : ℕ) :
+--- a/OAI/Analysis/LaughlinFock/FastWedge.lean
++++ b/OAI/Analysis/LaughlinFock/FastWedge.lean
+@@ -95,13 +95,13 @@
+   apply Finset.sum_congr rfl
+   intro k _
+   by_cases hjk : j<k
+-  · rw [ite_eq_left hjk, increasingPair_sum 24 (fun x y => fastHighestTerm D r A x y j k)]
++  · rw [if_pos hjk, increasingPair_sum 24 (fun x y => fastHighestTerm D r A x y j k)]
+     apply Finset.sum_congr rfl
+     intro x _
+     apply Finset.sum_congr rfl
+     intro y _
+     by_cases hxy : x<y
+-    · rw [ite_eq_left hxy]
++    · rw [if_pos hxy]
+     · simp [fastHighestTerm, hxy]
+   · simp [fastHighestTerm, hjk]
+ 
+--- a/OAI/Analysis/LaughlinFock/FermionOperators.lean
++++ b/OAI/Analysis/LaughlinFock/FermionOperators.lean
+@@ -160,10 +160,10 @@
+   classical
+   by_cases hij : i = j
+   · subst j
+-    rw [ite_eq_left rfl, annihilator_mul_creator, creator_mul_annihilator]
++    rw [if_pos rfl, annihilator_mul_creator, creator_mul_annihilator]
+     ext A B
+     by_cases hi : i ∈ A <;> simp [Matrix.diagonal_apply, Matrix.one_apply, hi]
+-  rw [ite_eq_right hij]
++  rw [if_neg hij]
+   ext A B
+   simp only [Matrix.add_apply, Matrix.zero_apply, mul_annihilator_apply, mul_creator_apply]
+   by_cases hi : i ∈ B
+--- a/OAI/Analysis/LaughlinFock/FiniteComparison.lean
++++ b/OAI/Analysis/LaughlinFock/FiniteComparison.lean
+@@ -26,7 +26,7 @@
+ theorem rowsThreeTrace_tendsto {ι : Type*} [Fintype ι]
+     (rows : ι → ComparisonRow) (z : ℕ) :
+     Tendsto (fun Q => rowsThreeTrace rows Q z) atTop (𝓝 (planarRowsThreeTrace rows z)) :=
+-  tendsto_finsetSum Finset.univ (fun i _ =>
++  tendsto_finset_sum Finset.univ (fun i _ =>
+     rowThreeTrace_tendsto z (rows i).t.val (rows i).ell (rows i).alpha)
+ 
+  
+--- a/OAI/Analysis/LaughlinFock/FiniteCoupling.lean
++++ b/OAI/Analysis/LaughlinFock/FiniteCoupling.lean
+@@ -163,7 +163,7 @@
+     (hr : Tendsto (fun Q => (m Q : ℝ) / (n Q + m Q)) atTop (𝓝 r)) (z : ℕ) :
+     Tendsto (fun Q => (highestTotal (n Q) (m Q) z : ℝ) /
+       ((n Q : ℝ)+m Q)^z) atTop (𝓝 1) := by
+-  have h := tendsto_finsetSum (Finset.range (z+1))
++  have h := tendsto_finset_sum (Finset.range (z+1))
+     (fun p hp => highestWeight_scaled_tendsto n m r hn hm hr z p (by
+       have := Finset.mem_range.mp hp; omega))
+   have hsum : ∑ p ∈ Finset.range (z+1),
+@@ -248,7 +248,7 @@
+     rw [coupledCoefficient, ih p (by omega)]
+     by_cases hp0 : p = 0
+     · simp [hp0]
+-    · rw [ite_eq_right hp0, ih (p-1) (by omega)]
++    · rw [if_neg hp0, ih (p-1) (by omega)]
+       simp
+ 
+  
+@@ -269,7 +269,7 @@
+     rw [oscillatorCoefficient, ih p (by omega)]
+     by_cases hp0 : p = 0
+     · simp [hp0]
+-    · rw [ite_eq_right hp0, ih (p-1) (by omega)]
++    · rw [if_neg hp0, ih (p-1) (by omega)]
+       simp
+ 
+  
+--- a/OAI/Analysis/LaughlinFock/Flow.lean
++++ b/OAI/Analysis/LaughlinFock/Flow.lean
+@@ -1,4 +1,5 @@
+ -- Adapted from OpenAI/math, Apache-2.0. See PORT.md for v4.24 changes.
++import Mathlib.Tactic.NoncommRing
+ import OAI.Analysis.LaughlinFock.Compat
+ import OAI.Analysis.LaughlinFock.Covariance
+ 
+@@ -13,12 +14,12 @@
+  
+ theorem matrixExp_conjugation_hasDerivAt {ι : Type*} [Fintype ι] [DecidableEq ι]
+     (A M : Matrix ι ι ℂ) (t : ℂ) :
+-    HasDerivAt (fun u : ℂ => exp (u • A) * M * exp (u • (-A)))
+-      (A * (exp (t • A) * M * exp (t • (-A))) -
+-        (exp (t • A) * M * exp (t • (-A))) * A) t := by
++    HasDerivAt (fun u : ℂ => exp ℂ (u • A) * M * exp ℂ (u • (-A)))
++      (A * (exp ℂ (t • A) * M * exp ℂ (t • (-A))) -
++        (exp ℂ (t • A) * M * exp ℂ (t • (-A))) * A) t := by
+   have h := ((hasDerivAt_exp_smul_const' A t).mul_const M).mul
+     (hasDerivAt_exp_smul_const (-A) t)
+-  convert! h using 1
++  convert h using 1
+   noncomm_ring
+ 
+  
+@@ -29,10 +30,10 @@
+     (L : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ)
+     (hL : ∀ M, L (X*M-M*X) = Y*L M-L M*Y)
+     (M : Matrix ι ι ℂ) (t : ℂ) :
+-    L (exp (t • X) * M * exp (t • (-X))) =
+-      exp (t • Y) * L M * exp (t • (-Y)) := by
+-  let m (u : ℂ) := exp (u • X) * M * exp (u • (-X))
+-  let f (u : ℂ) := exp (u • (-Y)) * L (m u) * exp (u • Y)
++    L (exp ℂ (t • X) * M * exp ℂ (t • (-X))) =
++      exp ℂ (t • Y) * L M * exp ℂ (t • (-Y)) := by
++  let m (u : ℂ) := exp ℂ (u • X) * M * exp ℂ (u • (-X))
++  let f (u : ℂ) := exp ℂ (u • (-Y)) * L (m u) * exp ℂ (u • Y)
+   have hd (u : ℂ) : HasDerivAt f 0 u := by
+     have hm : HasDerivAt (fun v => L (m v)) (Y*L (m u)-L (m u)*Y) u := by
+       have h := L.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt u
+@@ -42,21 +43,21 @@
+     have h := ((hasDerivAt_exp_smul_const (-Y) u).mul hm).mul
+       (hasDerivAt_exp_smul_const' Y u)
+     simp only [Pi.mul_apply] at h
+-    convert! h using 1
++    convert h using 1
+     noncomm_ring
+   have he := is_const_of_deriv_eq_zero (fun u => (hd u).differentiableAt)
+     (fun u => (hd u).deriv) t 0
+-  have he' : exp (t • (-Y)) * L (m t) * exp (t • Y) = L M := by
++  have he' : exp ℂ (t • (-Y)) * L (m t) * exp ℂ (t • Y) = L M := by
+     simpa only [f, m, zero_smul, exp_zero, Matrix.one_mul, Matrix.mul_one] using he
+-  have hi₁ : exp (t • Y) * exp (t • (-Y)) = 1 := by
+-    have h := (exp_add_of_commute (Commute.refl (t • Y)).neg_right).symm
+-    simpa only [← smul_neg, ← smul_add, add_neg_cancel, smul_zero, exp_zero] using! h
++  have hi₁ : exp ℂ (t • Y) * exp ℂ (t • (-Y)) = 1 := by
++    have h := (exp_add_of_commute (𝕂 := ℂ) (Commute.refl (t • Y)).neg_right).symm
++    simpa only [← smul_neg, ← smul_add, add_neg_cancel, smul_zero, exp_zero] using h
+   calc
+     L (m t) = 1 * L (m t) * 1 := by simp
+-    _ = (exp (t • Y) * exp (t • (-Y))) * L (m t) *
+-          (exp (t • Y) * exp (t • (-Y))) := by rw [hi₁]
+-    _ = exp (t • Y) * (exp (t • (-Y)) * L (m t) * exp (t • Y)) *
+-          exp (t • (-Y)) := by noncomm_ring
++    _ = (exp ℂ (t • Y) * exp ℂ (t • (-Y))) * L (m t) *
++          (exp ℂ (t • Y) * exp ℂ (t • (-Y))) := by rw [hi₁]
++    _ = exp ℂ (t • Y) * (exp ℂ (t • (-Y)) * L (m t) * exp ℂ (t • Y)) *
++          exp ℂ (t • (-Y)) := by noncomm_ring
+     _ = _ := by rw [he']
+ 
+  
+@@ -64,10 +65,10 @@
+ theorem exteriorLift_exp_conjugation (Q k : ℕ)
+     (A : Matrix (Orbital Q) (Orbital Q) ℂ)
+     (M : Matrix (SectorOccupation Q k) (SectorOccupation Q k) ℂ) (t : ℂ) :
+-    exteriorLift Q k (exp (t • sectorOneBody Q k A) * M *
+-        exp (t • (-sectorOneBody Q k A))) =
+-      exp (t • oneBodyLift Q A) * exteriorLift Q k M *
+-        exp (t • (-oneBodyLift Q A)) :=
++    exteriorLift Q k (exp ℂ (t • sectorOneBody Q k A) * M *
++        exp ℂ (t • (-sectorOneBody Q k A))) =
++      exp ℂ (t • oneBodyLift Q A) * exteriorLift Q k M *
++        exp ℂ (t • (-oneBodyLift Q A)) :=
+   matrixExp_conjugation_naturality _ _ (exteriorLiftLinear Q k)
+     (fun M => (oneBody_exteriorLift_commutator Q k A M).symm) M t
+ 
+@@ -75,28 +76,28 @@
+ 
+ private theorem matrixExp_smul_unitary {ι : Type*} [Fintype ι] [DecidableEq ι]
+     (B : Matrix ι ι ℂ) (hB : Bᴴ = B) (t : ℝ) :
+-    exp (((t : ℂ) * Complex.I) • B) ∈ Matrix.unitaryGroup ι ℂ := by
++    exp ℂ (((t : ℂ) * Complex.I) • B) ∈ Matrix.unitaryGroup ι ℂ := by
+   let X : Matrix ι ι ℂ := ((t : ℂ) * Complex.I) • B
+   have hX : Xᴴ = -X := by
+     dsimp only [X]
+     rw [Matrix.conjTranspose_smul, hB]
+     simp [star_mul, mul_comm]
+-  have hstar : (exp X)ᴴ = exp (-X) := by
++  have hstar : (exp ℂ X)ᴴ = exp ℂ (-X) := by
+     rw [← Matrix.exp_conjTranspose, hX]
+-  change (exp X) ∈ unitary (Matrix ι ι ℂ)
+-  rw [Unitary.mem_iff]
+-  change (exp X)ᴴ * exp X = 1 ∧ exp X * (exp X)ᴴ = 1
++  change (exp ℂ X) ∈ unitary (Matrix ι ι ℂ)
++  rw [unitary.mem_iff]
++  change (exp ℂ X)ᴴ * exp ℂ X = 1 ∧ exp ℂ X * (exp ℂ X)ᴴ = 1
+   rw [hstar]
+   constructor
+-  · simpa only [neg_add_cancel, exp_zero] using!
+-      (exp_add_of_commute (Commute.refl X).neg_left).symm
+-  · simpa only [add_neg_cancel, exp_zero] using!
+-      (exp_add_of_commute (Commute.refl X).neg_right).symm
++  · simpa only [neg_add_cancel, exp_zero] using
++      (exp_add_of_commute (𝕂 := ℂ) (Commute.refl X).neg_left).symm
++  · simpa only [add_neg_cancel, exp_zero] using
++      (exp_add_of_commute (𝕂 := ℂ) (Commute.refl X).neg_right).symm
+ 
+ 
+ theorem oneBodyLift_exp_unitary (Q : ℕ)
+     (A : Matrix (Orbital Q) (Orbital Q) ℂ) (hA : A.IsHermitian) (t : ℝ) :
+-    exp ((t * Complex.I) • oneBodyLift Q A) ∈
++    exp ℂ ((t * Complex.I) • oneBodyLift Q A) ∈
+       Matrix.unitaryGroup (Occupation Q) ℂ :=
+   matrixExp_smul_unitary (oneBodyLift Q A) (oneBodyLift_hermitian Q A hA).eq t
+ 
+@@ -104,18 +105,18 @@
+ theorem exteriorLift_unitary_conjugation (Q k : ℕ)
+     (A : Matrix (Orbital Q) (Orbital Q) ℂ) (hA : A.IsHermitian)
+     (M : Matrix (SectorOccupation Q k) (SectorOccupation Q k) ℂ) (t : ℝ) :
+-    exteriorLift Q k (exp ((t * Complex.I) • sectorOneBody Q k A) * M *
+-        (exp ((t * Complex.I) • sectorOneBody Q k A))ᴴ) =
+-      exp ((t * Complex.I) • oneBodyLift Q A) * exteriorLift Q k M *
+-        (exp ((t * Complex.I) • oneBodyLift Q A))ᴴ := by
++    exteriorLift Q k (exp ℂ ((t * Complex.I) • sectorOneBody Q k A) * M *
++        (exp ℂ ((t * Complex.I) • sectorOneBody Q k A))ᴴ) =
++      exp ℂ ((t * Complex.I) • oneBodyLift Q A) * exteriorLift Q k M *
++        (exp ℂ ((t * Complex.I) • oneBodyLift Q A))ᴴ := by
+   have hf : (oneBodyLift Q A)ᴴ = oneBodyLift Q A :=
+     (oneBodyLift_hermitian Q A hA).eq
+   have hs : (sectorOneBody Q k A)ᴴ = sectorOneBody Q k A := by
+     rw [sectorOneBody_adjoint, hA.eq]
+   have hB {ι : Type} [Fintype ι] [DecidableEq ι]
+       (B : Matrix ι ι ℂ) (hB : Bᴴ = B) :
+-      (exp (((t : ℂ) * Complex.I) • B))ᴴ =
+-        exp (((t : ℂ) * Complex.I) • (-B)) := by
++      (exp ℂ (((t : ℂ) * Complex.I) • B))ᴴ =
++        exp ℂ (((t : ℂ) * Complex.I) • (-B)) := by
+     rw [← Matrix.exp_conjTranspose]
+     congr 1
+     rw [Matrix.conjTranspose_smul, hB]
+--- a/OAI/Analysis/LaughlinFock/FourBasis.lean
++++ b/OAI/Analysis/LaughlinFock/FourBasis.lean
+@@ -28,8 +28,9 @@
+     dsimp only [Prod.fst, Prod.snd] at ha hb
+     rw [← ha, ← hb] at hk
+     exact lt_asymm hi hk
+-  rw [ite_eq_right hn] at h₂
++  rw [if_neg hn] at h₂
+   have hv := congrArg₂ (fun x y : ℝ => x-y) h₁ h₂
++  dsimp only at hv
+   rw [← Finset.sum_sub_distrib] at hv
+   have ht (c : CoupledIndex Q Q) :
+       coupledVector Q Q c.1.val c.2.val ij.val.1.val ij.val.2.val *
+@@ -40,12 +41,12 @@
+           wedgeCoupledCoefficient Q c.1.val c.2.val kl else 0 := by
+     rw [coupledVector_swap (coupledIndex_bounds c).1 c.2.val ij.val.1.val ij.val.2.val]
+     by_cases ho : Odd c.1.val
+-    · rw [ite_eq_left ho, ho.neg_one_pow]
++    · rw [if_pos ho, ho.neg_one_pow]
+       unfold wedgeCoupledCoefficient
+       have hs := Real.mul_self_sqrt (by norm_num : (0:ℝ) ≤ 2)
+       linear_combination -(coupledVector Q Q c.1.val c.2.val ij.val.1.val ij.val.2.val *
+         coupledVector Q Q c.1.val c.2.val kl.val.1.val kl.val.2.val) * hs
+-    · rw [ite_eq_right ho, (Nat.not_odd_iff_even.mp ho).neg_one_pow]
++    · rw [if_neg ho, (Nat.not_odd_iff_even.mp ho).neg_one_pow]
+       ring
+   simp only [ht, sub_zero, Subtype.val_inj] at hv
+   rw [Fintype.sum_sigma] at hv
+--- a/OAI/Analysis/LaughlinFock/FourCoefficients.lean
++++ b/OAI/Analysis/LaughlinFock/FourCoefficients.lean
+@@ -23,7 +23,7 @@
+       have he' : (n : ℝ)+1-(n+1 : ℕ) = 0 := by push_cast; ring
+       simp only [he', mul_zero, Real.sqrt_zero, zero_mul]
+       split_ifs <;> simp
+-    · rw [ite_eq_right (by omega : p ≠ 0), ih (p-1) (by omega)]
++    · rw [if_neg (by omega : p ≠ 0), ih (p-1) (by omega)]
+       simp
+ 
+  
+@@ -57,7 +57,7 @@
+   rw [coupledCoefficient]
+   by_cases hp : p = 0
+   · simp [hp]
+-  · rw [ite_eq_right hp, Real.sqrt_mul (Nat.cast_nonneg p)]
++  · rw [if_neg hp, Real.sqrt_mul (Nat.cast_nonneg p)]
+ 
+  
+ theorem affineSpin_atTop (a b : ℕ) (ha : 0 < a) :
+--- a/OAI/Analysis/LaughlinFock/FourCopies.lean
++++ b/OAI/Analysis/LaughlinFock/FourCopies.lean
+@@ -85,7 +85,7 @@
+           omega)) := by
+   have hd := (fourSpinCopyEquiv hQ b).property
+   rw [fourCopyColumns]
+-  erw [ite_eq_left hd]
++  erw [if_pos hd]
+   ext x k
+   simp only [fourSpinCopyEquiv, Equiv.coe_fn_mk, fourSpinColumns, Nat.add_sub_cancel_left]
+   rfl
+@@ -110,9 +110,9 @@
+         (fourSpinWedge Q r.val.val (D-r.val.val)).submatrix id
+           (Fin.cast (congrArg (·+1) he.symm)) := by
+       rw [fourCopyWedge, fourCopyColumns]
+-      erw [ite_eq_left hd]
++      erw [if_pos hd]
+       ext S k
+-      simp only [Matrix.submatrix_apply, id_eq, Fin.val_cast, fourSpinWedge,
++      simp only [Matrix.submatrix_apply, id_eq, Fin.coe_cast, fourSpinWedge,
+         composedFourWedgeColumn, Matrix.mulVec, dotProduct]
+       rfl
+     rw [hw]
+--- a/OAI/Analysis/LaughlinFock/FourHighest.lean
++++ b/OAI/Analysis/LaughlinFock/FourHighest.lean
+@@ -20,7 +20,7 @@
+   have h : C*Matrix.single p q (1 : ℂ)*Dᴴ =
+       Matrix.vecMulVec (fun A => C A p) (star (fun A => D A q)) := by
+     ext A B
+-    simp [Matrix.mul_apply, Matrix.single_apply, ite_and, Matrix.vecMulVec_apply]
++    simp [Matrix.mul_apply, Matrix.single, ite_and, Matrix.vecMulVec_apply]
+   rw [h, exteriorLift_rankOne]
+ 
+  
+@@ -44,7 +44,7 @@
+       composedFourWedgeColumn Q r.val.val (D-r.val.val) k.val := by
+   have hrl := r.val.isLt
+   unfold fourCopyWedge fourCopyColumns
+-  erw [ite_eq_left (by omega : D+r.val.val ≤ 2*Q)]
++  erw [if_pos (by omega : D+r.val.val ≤ 2*Q)]
+   rfl
+ 
+  
+--- a/OAI/Analysis/LaughlinFock/FourLie.lean
++++ b/OAI/Analysis/LaughlinFock/FourLie.lean
+@@ -46,7 +46,7 @@
+     · rw [wedgeAnnihilator_smul]
+       rw [oddPairSpinMatrix_contraction Q r (Fin.cast (by omega) k)]
+       rw [smul_smul]
+-      simp only [Complex.star_def, Complex.conj_ofReal, coupledSpinMatrix, Fin.val_cast]
++      simp only [Complex.star_def, Complex.conj_ofReal, coupledSpinMatrix, Fin.coe_cast]
+       have hs : (Real.sqrt 2 : ℂ) * (Real.sqrt 2 : ℂ) = 2 := by
+         exact_mod_cast (Real.mul_self_sqrt (by norm_num : (0:ℝ) ≤ 2))
+       rw [hs]
+--- a/OAI/Analysis/LaughlinFock/FourTrace.lean
++++ b/OAI/Analysis/LaughlinFock/FourTrace.lean
+@@ -26,8 +26,8 @@
+   have hr := r.val.isLt
+   have hs := s.val.isLt
+   rw [trace_column_bilinear]
+-  erw [fourCopyColumns, ite_eq_left (by omega : D+r.val.val ≤ 2*Q),
+-    fourCopyColumns, ite_eq_left (by omega : D+s.val.val ≤ 2*Q)]
++  erw [fourCopyColumns, if_pos (by omega : D+r.val.val ≤ 2*Q),
++    fourCopyColumns, if_pos (by omega : D+s.val.val ≤ 2*Q)]
+   have hd : fourSpinDegree Q D+1 = 4*Q-1-2*D := by
+     dsimp [fourSpinDegree]
+     omega
+@@ -43,7 +43,7 @@
+   by_cases hr : D+r.val.val ≤ 2*Q
+   · by_cases hs : D+s.val.val ≤ 2*Q
+     · rw [trace_column_bilinear]
+-      erw [fourCopyColumns, ite_eq_left hr, fourCopyColumns, ite_eq_left hs]
++      erw [fourCopyColumns, if_pos hr, fourCopyColumns, if_pos hs]
+       apply Finset.sum_eq_zero
+       intro k _
+       have hrl : r.val.val ≤ D := Nat.le_of_lt_succ r.val.isLt
+--- a/OAI/Analysis/LaughlinFock/FourTraces.lean
++++ b/OAI/Analysis/LaughlinFock/FourTraces.lean
+@@ -30,9 +30,9 @@
+     · by_cases ha : j+k-r ≤ 2*Q-2*r
+       · let a : Fin (2*Q-2*r+1) := ⟨j+k-r, by omega⟩
+         rw [Finset.sum_eq_single a]
+-        · rw [sphericalCopyCoefficient, ite_eq_left ⟨hor, hr, hD, hjk, ht⟩]
+-          rw [coupledVector, ite_eq_left (show p+a.val = D-r+(T-D) by dsimp [a]; omega),
+-            coupledVector, ite_eq_left (show j+k = r+a.val by dsimp [a]; omega)]
++        · rw [sphericalCopyCoefficient, if_pos ⟨hor, hr, hD, hjk, ht⟩]
++          rw [coupledVector, if_pos (show p+a.val = D-r+(T-D) by dsimp [a]; omega),
++            coupledVector, if_pos (show j+k = r+a.val by dsimp [a]; omega)]
+           dsimp [a]
+           ring
+         · intro a' _ hne
+@@ -42,31 +42,31 @@
+             apply Fin.ext
+             dsimp [a]
+             omega
+-          simp only [coupledVector, ite_eq_right he, mul_zero]
++          simp only [coupledVector, if_neg he, mul_zero]
+         · simp
+       · have hc : coupledCoefficient Q Q r (j+k-r) j = 0 := by
+           have h := congrFun (congrFun (coupledVector_outside_ladder
+             (by omega : 2*r ≤ Q+Q) (by omega : Q+Q-2*r < j+k-r)) j) k
+           dsimp only [coupledVector] at h
+-          rw [ite_eq_left (by omega : j+k = r+(j+k-r))] at h
++          rw [if_pos (by omega : j+k = r+(j+k-r))] at h
+           exact h
+-        rw [sphericalCopyCoefficient, ite_eq_left ⟨hor, hr, hD, hjk, ht⟩, hc, mul_zero, zero_mul]
++        rw [sphericalCopyCoefficient, if_pos ⟨hor, hr, hD, hjk, ht⟩, hc, mul_zero, zero_mul]
+         apply Finset.sum_eq_zero
+         intro a _
+         have hn : j+k ≠ r+a.val := by have := a.isLt; omega
+-        simp only [coupledVector, ite_eq_right hn, mul_zero]
+-    · rw [sphericalCopyCoefficient, ite_eq_right (by tauto)]
++        simp only [coupledVector, if_neg hn, mul_zero]
++    · rw [sphericalCopyCoefficient, if_neg (by tauto)]
+       apply Finset.sum_eq_zero
+       intro a _
+       by_cases he : j+k = r+a.val
+       · have he' : p+a.val ≠ D-r+(T-D) := by omega
+-        simp only [coupledVector, ite_eq_right he', zero_mul]
+-      · simp only [coupledVector, ite_eq_right he, mul_zero]
+-  · rw [sphericalCopyCoefficient, ite_eq_right (by tauto)]
++        simp only [coupledVector, if_neg he', zero_mul]
++      · simp only [coupledVector, if_neg he, mul_zero]
++  · rw [sphericalCopyCoefficient, if_neg (by tauto)]
+     apply Finset.sum_eq_zero
+     intro a _
+     have he : j+k ≠ r+a.val := by omega
+-    simp only [coupledVector, ite_eq_right he, mul_zero]
++    simp only [coupledVector, if_neg he, mul_zero]
+ 
+  
+ 
+@@ -76,20 +76,20 @@
+   by_cases h : Odd r ∧ r ≤ D ∧ D ≤ T ∧ r ≤ j+k ∧ p+j+k=T
+   · have hs : Odd r ∧ r ≤ D ∧ D ≤ T ∧ r ≤ k+j ∧ p+k+j=T := by
+       simpa only [Nat.add_comm k j, Nat.add_right_comm p k j] using h
+-    rw [sphericalCopyCoefficient, ite_eq_left hs, sphericalCopyCoefficient, ite_eq_left h,
++    rw [sphericalCopyCoefficient, if_pos hs, sphericalCopyCoefficient, if_pos h,
+       Nat.add_comm k j]
+     have hc : coupledCoefficient Q Q r (j+k-r) k =
+         -coupledCoefficient Q Q r (j+k-r) j := by
+       have hv := coupledVector_antisymm hrQ h.1 (j+k-r) j k
+       dsimp only [coupledVector] at hv
+-      rw [ite_eq_left (by omega : j+k=r+(j+k-r)),
+-        ite_eq_left (by omega : k+j=r+(j+k-r))] at hv
++      rw [if_pos (by omega : j+k=r+(j+k-r)),
++        if_pos (by omega : k+j=r+(j+k-r))] at hv
+       exact hv
+     rw [hc]
+     ring
+   · have hs : ¬ (Odd r ∧ r ≤ D ∧ D ≤ T ∧ r ≤ k+j ∧ p+k+j=T) := by
+       simpa only [Nat.add_comm k j, Nat.add_right_comm p k j] using h
+-    simp only [sphericalCopyCoefficient, ite_eq_right h, ite_eq_right hs, neg_zero]
++    simp only [sphericalCopyCoefficient, if_neg h, if_neg hs, neg_zero]
+ 
+ theorem sphericalCopyCoefficient_diagonal {Q r : ℕ} (hrQ : r ≤ Q)
+     (D T p j : ℕ) : sphericalCopyCoefficient Q D T r p j j = 0 := by
+--- a/OAI/Analysis/LaughlinFock/GramCompression.lean
++++ b/OAI/Analysis/LaughlinFock/GramCompression.lean
+@@ -14,15 +14,19 @@
+     (W : Matrix ι κ ℂ) (x : ι → ℂ) :
+     ∃ y : κ → ℂ, (Wᴴ * W) *ᵥ y = Wᴴ *ᵥ x := by
+   classical
+-  have hx : (WithLp.toLp 2 (Wᴴ *ᵥ x)) ∈ W.toEuclideanLin.adjoint.range := by
+-    refine ⟨WithLp.toLp 2 x, ?_⟩
+-    rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, Matrix.toLpLin_apply]
+-  rw [← LinearMap.range_adjoint_comp_self] at hx
+-  rcases hx with ⟨y, hy⟩
++  let A := W.toEuclideanLin
++  obtain ⟨_,⟨y,rfl⟩,z,hz,he⟩ :=
++    Submodule.exists_add_mem_mem_orthogonal (K := LinearMap.range A) (WithLp.toLp 2 x)
++  have h : LinearMap.adjoint A z = 0 := by
++    apply ext_inner_left ℂ
++    intro u
++    rw [LinearMap.adjoint_inner_right, inner_zero_right]
++    exact hz _ ⟨u,rfl⟩
++  have eq : LinearMap.adjoint A (A y) = LinearMap.adjoint A (WithLp.toLp 2 x) := by
++    rw [he, map_add, h, add_zero]
+   refine ⟨y.ofLp, ?_⟩
+-  have := congrArg WithLp.ofLp hy
+-  simpa only [LinearMap.comp_apply, ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint,
+-    Matrix.toLpLin_apply, WithLp.ofLp_toLp, Matrix.mulVec_mulVec] using this
++  simpa only [A, ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, Matrix.toEuclideanLin_apply,
++    WithLp.ofLp_toLp, Matrix.mulVec_mulVec] using congrArg WithLp.ofLp eq
+ 
+ theorem sandwich_quadratic_form {ι κ : Type*} [Fintype ι] [Fintype κ]
+     (A : Matrix ι κ ℂ) (C : Matrix ι ι ℂ) (x : κ → ℂ) :
+--- a/OAI/Analysis/LaughlinFock/HighestTails.lean
++++ b/OAI/Analysis/LaughlinFock/HighestTails.lean
+@@ -148,7 +148,7 @@
+     simp [threeCoupledColumn, coupledVector, hn]
+   · intro p
+     have hp : p.val+(z-p.val) = z := by have := p.isLt; omega
+-    simp only [e, threeCoupledColumn, coupledVector, Nat.add_zero, ite_eq_left hp,
++    simp only [e, threeCoupledColumn, coupledVector, Nat.add_zero, if_pos hp,
+       coupledCoefficient, Complex.star_def, Complex.conj_ofReal]
+ 
+  
+--- a/OAI/Analysis/LaughlinFock/IntegerFour.lean
++++ b/OAI/Analysis/LaughlinFock/IntegerFour.lean
+@@ -54,7 +54,7 @@
+       have := hh.1
+       change x.val<y.val at this
+       omega
+-    simp only [rationalHighestTerm, ite_eq_left hxy, rationalCopyPolynomial_integer]
++    simp only [rationalHighestTerm, if_pos hxy, rationalCopyPolynomial_integer]
+   · rfl
+ 
+ def integerHighestEntry (D : ℕ) (r : CopyLabel D) (A : Occupation 24) : ℚ :=
+--- a/OAI/Analysis/LaughlinFock/LDL.lean
++++ b/OAI/Analysis/LaughlinFock/LDL.lean
+@@ -46,9 +46,7 @@
+     rw [he']
+     exact hh.mul_mul_conjTranspose_same Lr
+   have hc := real_matrix_posSemidef_complex (M.map (algebraMap ℚ ℝ)) hr
+-  convert hc using 1
+-  ext i j
+-  simp
++  exact hc
+ 
+ end LaughlinFock
+ end
+--- a/OAI/Analysis/LaughlinFock/LadderCalculus.lean
++++ b/OAI/Analysis/LaughlinFock/LadderCalculus.lean
+@@ -190,7 +190,7 @@
+ theorem coupledVector_layer (n m z k : ℕ) :
+     GridLayer (z+k) (coupledVector n m z k) := by
+   intro p q h
+-  exact ite_eq_right h
++  exact if_neg h
+ 
+ theorem coupledVector_supported {n m z : ℕ} (hn : z ≤ n) (hm : z ≤ m) (k : ℕ) :
+     GridSupported n m (coupledVector n m z k) := by
+@@ -219,14 +219,14 @@
+   by_cases h : p+q+1 = z
+   · have h1 : p+1+q = z := by omega
+     have h2 : p+(q+1) = z := by omega
+-    rw [ite_eq_left h1, ite_eq_left h2, spinStep_succ (by omega : p ≤ n),
++    rw [if_pos h1, if_pos h2, spinStep_succ (by omega : p ≤ n),
+       spinStep_succ (by omega : q ≤ m)]
+     have hq1 : q+1 = z-p := by omega
+     have hmq : m-q = m-z+p+1 := by omega
+     rw [hq1, hmq]
+     simp only [coupledCoefficient]
+     simpa only [mul_comm] using highestCoefficient_raising (m := m) hn (by omega : p < z)
+-  · rw [ite_eq_right (by omega : p+1+q ≠ z), ite_eq_right (by omega : p+(q+1) ≠ z)]
++  · rw [if_neg (by omega : p+1+q ≠ z), if_neg (by omega : p+(q+1) ≠ z)]
+     ring
+ 
+  
+@@ -249,10 +249,10 @@
+       · subst q
+         have hp' : p-1+0 = z+k := by omega
+         simp [hp']
+-      · rw [ite_eq_left (by omega : p-1+q = z+k), ite_eq_left (by omega : p+(q-1) = z+k)]
++      · rw [if_pos (by omega : p-1+q = z+k), if_pos (by omega : p+(q-1) = z+k)]
+   · have hzero := gridLower_layer (n := n) (m := m) (coupledVector_layer n m z k) p q ht
+     rw [hzero, zero_div]
+-    exact ite_eq_right (by omega)
++    exact if_neg (by omega)
+ 
+ theorem coupledVector_succ {n m z : ℕ} (hz : 2*z ≤ n+m) (k : ℕ) :
+     coupledVector n m z (k+1) = (spinStep (n+m-2*z) (k+1))⁻¹ •
+@@ -285,19 +285,19 @@
+       if p ≤ z then highestCoefficient n m z p ^ 2 else 0 := by
+     intro p
+     by_cases hp : p ≤ z
+-    · rw [ite_eq_left hp]
++    · rw [if_pos hp]
+       calc
+         _ = coupledVector n m z 0 p (z-p) * coupledVector n m z 0 p (z-p) := by
+           apply Finset.sum_eq_single (z-p)
+           · intro q _ hne
+-            simp only [coupledVector, Nat.add_zero, ite_eq_right (by omega : p+q ≠ z), mul_zero]
++            simp only [coupledVector, Nat.add_zero, if_neg (by omega : p+q ≠ z), mul_zero]
+           · intro hnot
+             exact (hnot (Finset.mem_range.mpr (by omega : z-p < m+1))).elim
+         _ = _ := by simp [coupledVector, coupledCoefficient, show p+(z-p) = z by omega, pow_two]
+-    · rw [ite_eq_right hp]
++    · rw [if_neg hp]
+       apply Finset.sum_eq_zero
+       intro q _
+-      simp only [coupledVector, Nat.add_zero, ite_eq_right (by omega : p+q ≠ z), mul_zero]
++      simp only [coupledVector, Nat.add_zero, if_neg (by omega : p+q ≠ z), mul_zero]
+   simp only [gridInner, hq]
+   calc
+     _ = ∑ p ∈ Finset.range (z+1), if p ≤ z then highestCoefficient n m z p ^ 2 else 0 := by
+@@ -305,11 +305,11 @@
+       apply Finset.sum_subset (Finset.range_mono (by omega : z+1 ≤ n+1))
+       intro p _ hout
+       rw [Finset.mem_range] at hout
+-      exact ite_eq_right (by omega)
++      exact if_neg (by omega)
+     _ = ∑ p ∈ Finset.range (z+1), highestCoefficient n m z p ^ 2 := by
+       apply Finset.sum_congr rfl
+       intro p hp
+-      rw [ite_eq_left (by have := Finset.mem_range.mp hp; omega)]
++      rw [if_pos (by have := Finset.mem_range.mp hp; omega)]
+     _ = 1 := highestCoefficient_norm hn
+ 
+  
+@@ -435,15 +435,15 @@
+     gridInner n m (coupledVector n m z k) (coupledVector n m r l) =
+       if z = r ∧ k = l then 1 else 0 := by
+   rcases lt_trichotomy z r with hzr | rfl | hrz
+-  · rw [ite_eq_right (by omega)]
++  · rw [if_neg (by omega)]
+     exact coupledVector_orthogonal hzn hzm hrn hrm hzr hk hl
+   · by_cases hkl : k = l
+     · subst l
+-      rw [ite_eq_left ⟨rfl, rfl⟩]
++      rw [if_pos ⟨rfl, rfl⟩]
+       exact coupledVector_norm hzn hzm hk
+-    · rw [ite_eq_right (by tauto)]
++    · rw [if_neg (by tauto)]
+       exact gridInner_of_layers (coupledVector_layer _ _ _ _) (coupledVector_layer _ _ _ _) (by omega)
+-  · rw [ite_eq_right (by omega), gridInner_comm]
++  · rw [if_neg (by omega), gridInner_comm]
+     exact coupledVector_orthogonal hrn hrm hzn hzm hrz hl hk
+ 
+ end LaughlinFock
+--- a/OAI/Analysis/LaughlinFock/LocalEnergy.lean
++++ b/OAI/Analysis/LaughlinFock/LocalEnergy.lean
+@@ -101,7 +101,7 @@
+   by_cases h : A=B
+   · subst B
+     simp only [Matrix.diagonal_apply_eq, Matrix.one_apply_eq]
+-    have ht := tendsto_finsetProd A (fun j _ =>
++    have ht := tendsto_finset_prod A (fun j _ =>
+       Complex.continuous_ofReal.continuousAt.tendsto.comp (modeScale_tendsto j.val))
+     simpa using ht
+   · simp only [Matrix.diagonal_apply_ne _ h, Matrix.one_apply_ne h]
+@@ -119,7 +119,7 @@
+   · subst B
+     simp only [Matrix.diagonal_apply_eq, Matrix.one_apply_eq]
+     have ht : Tendsto (fun Q : ℕ => ∏ j ∈ A, (modeScale Q j.val : ℂ)) atTop (𝓝 1) := by
+-      have ht := tendsto_finsetProd A (fun j _ =>
++      have ht := tendsto_finset_prod A (fun j _ =>
+         Complex.continuous_ofReal.continuousAt.tendsto.comp (modeScale_tendsto j.val))
+       simpa using ht
+     simpa only [inv_one] using ht.inv₀ (by norm_num : (1:ℂ) ≠ 0)
+@@ -140,7 +140,7 @@
+   apply Matrix.posSemidef_diagonal_iff.mpr
+   intro A
+   rw [← Complex.ofReal_one, ← Complex.ofReal_prod, ← Complex.ofReal_sub]
+-  exact_mod_cast sub_nonneg.mpr (Finset.prod_le_one₀
++  exact_mod_cast sub_nonneg.mpr (Finset.prod_le_one
+     (fun j (_ : j ∈ A) => modeScale_nonneg Q j.val) (fun j _ => modeScale_le_one hQ j.val))
+ 
+ theorem localDelta_contraction {L Q : ℕ} (hQ : 0 < Q) :
+@@ -154,7 +154,7 @@
+   rw [← Complex.ofReal_one, ← Complex.ofReal_prod, ← Complex.ofReal_mul,
+     ← Complex.ofReal_sub]
+   have h0 := Finset.prod_nonneg (fun j (_ : j ∈ A) => modeScale_nonneg Q j.val)
+-  have h1 := Finset.prod_le_one₀ (fun j (_ : j ∈ A) => modeScale_nonneg Q j.val)
++  have h1 := Finset.prod_le_one (fun j (_ : j ∈ A) => modeScale_nonneg Q j.val)
+     (fun j _ => modeScale_le_one hQ j.val)
+   have hs : (∏ j ∈ A, modeScale Q j.val) * (∏ j ∈ A, modeScale Q j.val) ≤ (1:ℝ) := by
+     simpa only [mul_one] using mul_self_le_mul_self h0 h1
+@@ -357,8 +357,8 @@
+     intro i j
+     simpa only [Matrix.zero_apply, norm_zero] using
+       ((tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hR i) j).norm)
+-  have h := tendsto_finsetSum Finset.univ (fun i _ =>
+-    tendsto_finsetSum Finset.univ (fun j _ => ht i j))
++  have h := tendsto_finset_sum Finset.univ (fun i _ =>
++    tendsto_finset_sum Finset.univ (fun j _ => ht i j))
+   simpa only [entryNormBound, Finset.sum_const_zero] using h
+ 
+  
+--- a/OAI/Analysis/LaughlinFock/NormalOrdering.lean
++++ b/OAI/Analysis/LaughlinFock/NormalOrdering.lean
+@@ -1,5 +1,6 @@
+ -- Adapted from OpenAI/math, Apache-2.0. See PORT.md for v4.24 changes.
+ import OAI.Analysis.LaughlinFock.Compat
++import OAI.Analysis.LaughlinFock.TensorIdentity
+ import OAI.Analysis.LaughlinFock.GramCompression
+ import OAI.Analysis.LaughlinFock.PairNormalization
+ import OAI.Analysis.LaughlinFock.RelativePerturbation
+@@ -58,13 +59,13 @@
+     (hs : js.Pairwise (· ≤ ·)) (hd : js.Nodup) (A : Occupation Q) :
+     annihilatorList Q js ∅ A = if js.toFinset = A then 1 else 0 := by
+   induction js generalizing A with
+-  | nil => simp only [annihilatorList, Matrix.one_apply, List.toFinset_nil]; rfl
++  | nil => simp only [annihilatorList, Matrix.one_apply, List.toFinset_nil]
+   | cons j js ih =>
+     obtain ⟨hjs, hs⟩ := List.pairwise_cons.mp hs
+     obtain ⟨hjn, hd⟩ := List.nodup_cons.mp hd
+     rw [annihilatorList_cons, mul_annihilator_apply]
+     by_cases hjA : j ∈ A
+-    · rw [ite_eq_left hjA, ih hs hd]
++    · rw [if_pos hjA, ih hs hd]
+       by_cases he : js.toFinset = A.erase j
+       · have heA : insert j js.toFinset = A := by rw [he, Finset.insert_erase hjA]
+         have hfilter : A.filter (fun x => x < j) = ∅ := by
+@@ -74,24 +75,24 @@
+           rcases hx with rfl | hx
+           · exact lt_irrefl _
+           · exact not_lt_of_ge (hjs x (List.mem_toFinset.mp hx))
+-        simp only [ite_eq_left he, one_mul, fermionSign, hfilter, Finset.card_empty,
+-          pow_zero, List.toFinset_cons, ite_eq_left heA]
++        simp only [if_pos he, one_mul, fermionSign, hfilter, Finset.card_empty,
++          pow_zero, List.toFinset_cons, if_pos heA]
+       · have hneA : insert j js.toFinset ≠ A := by
+           intro h
+           have hjnot : j ∉ js.toFinset := by simpa using hjn
+           apply he
+           rw [← h, Finset.erase_insert hjnot]
+-        simp only [ite_eq_right he, zero_mul, List.toFinset_cons, ite_eq_right hneA]
++        simp only [if_neg he, zero_mul, List.toFinset_cons, if_neg hneA]
+     · have hneA : insert j js.toFinset ≠ A := by
+         intro h; apply hjA; rw [← h]; exact Finset.mem_insert_self _ _
+-      simp only [ite_eq_right hjA, List.toFinset_cons, ite_eq_right hneA]
++      simp only [if_neg hjA, List.toFinset_cons, if_neg hneA]
+ 
+  
+ 
+ theorem basisAnnihilator_vacuum (Q : ℕ) (S A : Occupation Q) :
+     basisAnnihilator Q S ∅ A = if S=A then 1 else 0 := by
+   simpa only [basisAnnihilator, Finset.sort_toFinset] using
+-    annihilatorList_vacuum Q (S.sort (· ≤ ·)) (S.pairwise_sort _) (S.sort_nodup _) A
++    annihilatorList_vacuum Q (S.sort (· ≤ ·)) (S.sort_sorted _) (S.sort_nodup _) A
+ 
+ theorem basisAnnihilator_same_sector (Q k : ℕ) (S A : SectorOccupation Q k)
+     (R : Occupation Q) :
+@@ -100,7 +101,7 @@
+   · subst R
+     rw [basisAnnihilator_vacuum]
+     simp only [Subtype.val_inj, ite_true]
+-  · rw [ite_eq_right hR]
++  · rw [if_neg hR]
+     apply basisAnnihilator_entry_eq_zero
+     rw [S.property, A.property]
+     have hcard : R.card ≠ 0 := fun h => hR (Finset.card_eq_zero.mp h)
+@@ -121,7 +122,7 @@
+     (M : Matrix (SectorOccupation Q k) (SectorOccupation Q k) ℂ) (hM : M.PosSemidef) :
+     (exteriorLift Q k M).PosSemidef := by
+   let A : SectorOccupation Q k → FockMatrix Q := fun S => basisAnnihilator Q S.val
+-  have hK : (M ⊗ₖ (1 : FockMatrix Q)).PosSemidef := hM.kronecker Matrix.PosSemidef.one
++  have hK : (M ⊗ₖ (1 : FockMatrix Q)).PosSemidef := hM.tensor_identity
+   have h := hK.conjTranspose_mul_mul_same (stackFamily A)
+   simpa only [stackFamily_kronecker, Matrix.mul_one, exteriorLift, A] using h
+ 
+@@ -150,7 +151,7 @@
+   rw [Finset.sum_eq_single ∅]
+   · simp only [ite_true, apply_ite star, star_one, star_zero]
+   · intro R _ hR
+-    simp only [ite_eq_right hR, star_zero, zero_mul]
++    simp only [if_neg hR, star_zero, zero_mul]
+   · simp
+ 
+  
+@@ -259,7 +260,7 @@
+     · intro S _ hST
+       have hne : T.val ≠ S.val := by
+         intro hh; exact hST (Subtype.ext hh.symm)
+-      simp only [Matrix.smul_apply, basisAnnihilator_vacuum, ite_eq_right hne, smul_eq_mul,
++      simp only [Matrix.smul_apply, basisAnnihilator_vacuum, if_neg hne, smul_eq_mul,
+         mul_zero, zero_smul]
+     · simp
+   · rw [annihilatorList_eq_zero_of_not_nodup Q js hd]
+@@ -316,7 +317,7 @@
+     · simp only [basisAnnihilator_vacuum, ite_true, one_smul]
+     · intro S _ hST
+       have hne : T.val ≠ S.val := by intro h; exact hST (Subtype.ext h.symm)
+-      simp only [basisAnnihilator_vacuum, ite_eq_right hne, zero_smul]
++      simp only [basisAnnihilator_vacuum, if_neg hne, zero_smul]
+     · simp
+   | zero => simp only [Matrix.zero_apply, zero_smul, Finset.sum_const_zero]
+   | add M N hM hN ihM ihN =>
+@@ -557,7 +558,7 @@
+     classical
+     by_cases hab : a=b
+     · by_cases hcd : c=d
+-      · simpa only [orbitalDelta, ite_eq_left hab, ite_eq_left hcd, Matrix.one_mul,
++      · simpa only [orbitalDelta, if_pos hab, if_pos hcd, Matrix.one_mul,
+           Matrix.mul_one] using htwo
+       · simp [orbitalDelta, hab, hcd, S]
+     · simp [orbitalDelta, hab, S]
+@@ -565,8 +566,8 @@
+       Mᴴ * (orbitalDelta Q a b * creator Q c * annihilator Q d) * N ∈ S := by
+     classical
+     by_cases hab : a=b
+-    · simpa only [orbitalDelta, ite_eq_left hab, Matrix.one_mul, Matrix.mul_assoc] using hthree c d
+-    · simp only [orbitalDelta, ite_eq_right hab, Matrix.zero_mul, Matrix.mul_zero]
++    · simpa only [orbitalDelta, if_pos hab, Matrix.one_mul, Matrix.mul_assoc] using hthree c d
++    · simp only [orbitalDelta, if_neg hab, Matrix.zero_mul, Matrix.mul_zero]
+       exact Submodule.zero_mem _
+   have hmiddle := pair_normal_order Q i j k l
+   have heq : Mᴴ * ((annihilator Q j * annihilator Q i) *
+@@ -750,12 +751,12 @@
+   have hlen : (S.val.sort (· ≤ ·)).length = 2 := by rw [Finset.length_sort, S.property]
+   obtain ⟨i,j,hij⟩ := List.length_eq_two.mp hlen
+   have hlt : i<j := by
+-    have hs := S.val.sortedLT_sort
++    have hs := S.val.sort_sorted_lt
+     rw [hij] at hs
+-    simpa using hs.pairwise
++    simpa using hs
+   refine ⟨⟨(i,j),hlt⟩,?_⟩
+   apply Subtype.ext
+-  have h := Finset.sort_toFinset S.val (· ≤ ·)
++  have h := Finset.sort_toFinset (· ≤ ·) S.val
+   rw [hij] at h
+   simpa only [increasingPairSector, List.toFinset_cons, List.toFinset_nil,
+     Finset.insert_empty] using h
+@@ -838,7 +839,7 @@
+     have h := congrArg (fun x : ℝ => (x : ℂ)) (pairCoefficient_norm Q p hQ hp)
+     simpa only [Complex.ofReal_sum, Complex.ofReal_one, Complex.ofReal_pow,
+       apply_ite (fun x : ℝ => (x : ℂ)), Complex.ofReal_zero, pow_two, Complex.ofReal_mul] using h
+-  · rw [ite_eq_right hpr]
++  · rw [if_neg hpr]
+     have h := congrArg (fun x : ℝ => (x : ℂ)) (pairCoefficient_orthogonal Q p r hpr)
+     simpa only [Complex.ofReal_sum, Complex.ofReal_zero, Complex.ofReal_mul,
+       apply_ite (fun x : ℝ => (x : ℂ))] using h
+--- a/OAI/Analysis/LaughlinFock/NullComponents.lean
++++ b/OAI/Analysis/LaughlinFock/NullComponents.lean
+@@ -82,7 +82,7 @@
+     by_cases h : c=d
+     · subst d
+       simp only [ite_true]
+-      rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_range.mpr (by have := coupledIndex_bounds c; omega))]
++      rw [Finset.sum_ite_eq, if_pos (Finset.mem_range.mpr (by have := coupledIndex_bounds c; omega))]
+     · simp [h]
+   simp only [threeSpinProjection, ← Matrix.sum_mul, ← Matrix.mul_sum]
+   rw [hd, Matrix.mul_one, threeCouplingMatrix_complete Q (by omega)]
+--- a/OAI/Analysis/LaughlinFock/OscillatorLimit.lean
++++ b/OAI/Analysis/LaughlinFock/OscillatorLimit.lean
+@@ -161,7 +161,7 @@
+   · simp only [polynomialCouplingCoefficient, couplingPolynomial, pow_zero, mul_one,
+       Nat.factorial_zero, Nat.cast_one, monomialCoefficient, Nat.add_zero, coeff_linear_pow,
+       oscillatorCoefficient]
+-    rw [neg_pow, Real.sqrt_mul (by positivity : 0 ≤ (z.choose p : ℝ) * (1-r)^(z-p)),
++    rw [neg_pow, Real.sqrt_mul (by exact mul_nonneg (Nat.cast_nonneg _) (pow_nonneg (sub_nonneg.mpr hr1) _) : 0 ≤ (z.choose p : ℝ) * (1-r)^(z-p)),
+       Real.sqrt_mul (Nat.cast_nonneg _), sqrt_nat_pow (by linarith : 0 ≤ 1-r), sqrt_nat_pow hr]
+     calc
+       _ = (-1 : ℝ)^(z-p) * ((z.choose p : ℝ) * monomialWeight z p /
+--- a/OAI/Analysis/LaughlinFock/PairDecomposition.lean
++++ b/OAI/Analysis/LaughlinFock/PairDecomposition.lean
+@@ -30,7 +30,7 @@
+   simpa only [Matrix.mul_apply, Matrix.conjTranspose_apply,
+     fourCouplingMatrix, Complex.star_def, Complex.conj_ofReal,
+     Matrix.one_apply, Complex.ofReal_sum, Complex.ofReal_mul,
+-    x, y, Fin.val_cast, Prod.mk.injEq, Fin.cast_inj, ← Prod.ext_iff,
++    x, y, Fin.coe_cast, Prod.mk.injEq, Fin.cast_inj, ← Prod.ext_iff,
+     apply_ite, Complex.ofReal_one, Complex.ofReal_zero] using h
+ 
+  
+@@ -181,7 +181,7 @@
+   apply Finset.sum_congr rfl
+   intro c _
+   simp only [Matrix.diagonal_apply, ite_smul, zero_smul]
+-  rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ c)]
++  rw [Finset.sum_ite_eq, if_pos (Finset.mem_univ c)]
+   rw [← fourCoupledAnnihilator_eq_wedge]
+   split_ifs <;> simp
+ 
+--- a/OAI/Analysis/LaughlinFock/PairIdentification.lean
++++ b/OAI/Analysis/LaughlinFock/PairIdentification.lean
+@@ -41,7 +41,7 @@
+ 
+ theorem rawPairGrid_layer (Q p : ℕ) : GridLayer (p+1) (rawPairGrid Q p) := by
+   intro i j hij
+-  exact ite_eq_right hij
++  exact if_neg hij
+ 
+  
+ 
+@@ -52,12 +52,12 @@
+   · change spinStep Q i * rawPairGrid Q p (i-1) j +
+       spinStep Q j * rawPairGrid Q p i (j-1) =
+         ((p+1 : ℕ) : ℝ) * rawPairGrid Q (p+1) i j
+-    conv_rhs => rw [rawPairGrid, ite_eq_left (by omega : i+j=p+1+1)]
++    conv_rhs => rw [rawPairGrid, if_pos (by omega : i+j=p+1+1)]
+     have ht' : (i:ℝ)+j = (p:ℝ)+2 := by exact_mod_cast ht
+     by_cases hi : i=0
+     · subst i
+       simp only [spinStep_zero, zero_mul, zero_add, rawPairGrid,
+-        ite_eq_left (by omega : (j-1)=p+1), Nat.cast_zero, zero_sub, Nat.choose_zero_right,
++        if_pos (by omega : (j-1)=p+1), Nat.cast_zero, zero_sub, Nat.choose_zero_right,
+         Nat.cast_one, Real.sqrt_one, mul_one]
+       rw [show spinStep Q j * (-((j-1:ℕ):ℝ) * Real.sqrt (Q.choose (j-1) : ℝ)) =
+         -((j-1:ℕ):ℝ) * (spinStep Q j * Real.sqrt (Q.choose (j-1) : ℝ)) by ring,
+@@ -70,7 +70,7 @@
+     · by_cases hj : j=0
+       · subst j
+         simp only [spinStep_zero, zero_mul, add_zero, rawPairGrid,
+-          ite_eq_left (by omega : i-1=p+1), Nat.cast_zero, sub_zero,
++          if_pos (by omega : i-1=p+1), Nat.cast_zero, sub_zero,
+           Nat.choose_zero_right, Nat.cast_one, Real.sqrt_one, mul_one]
+         rw [show spinStep Q i * (((i-1:ℕ):ℝ) * Real.sqrt (Q.choose (i-1) : ℝ)) =
+           ((i-1:ℕ):ℝ) * (spinStep Q i * Real.sqrt (Q.choose (i-1) : ℝ)) by ring,
+@@ -80,8 +80,8 @@
+         have he : (i:ℝ)=(p:ℝ)+2 := by exact_mod_cast (show i=p+2 by omega)
+         rw [he]
+         ring
+-      · simp only [rawPairGrid, ite_eq_left (by omega : i-1+j=p+1),
+-          ite_eq_left (by omega : i+(j-1)=p+1)]
++      · simp only [rawPairGrid, if_pos (by omega : i-1+j=p+1),
++          if_pos (by omega : i+(j-1)=p+1)]
+         rw [show spinStep Q i * ((((i-1:ℕ):ℝ)-j) *
+             Real.sqrt (Q.choose (i-1) : ℝ) * Real.sqrt (Q.choose j : ℝ)) =
+           (((i-1:ℕ):ℝ)-j) * (spinStep Q i * Real.sqrt (Q.choose (i-1) : ℝ)) *
+@@ -98,7 +98,7 @@
+         ring
+   · have h := gridLower_layer (n := Q) (m := Q) (rawPairGrid_layer Q p) i j (by omega)
+     simp only [h, Pi.smul_apply, smul_eq_mul, rawPairGrid,
+-      ite_eq_right (by omega : i+j≠p+1+1), mul_zero]
++      if_neg (by omega : i+j≠p+1+1), mul_zero]
+ 
+  
+ def pairTensorNormalizer (Q p : ℕ) : ℝ :=
+--- a/OAI/Analysis/LaughlinFock/PairLie.lean
++++ b/OAI/Analysis/LaughlinFock/PairLie.lean
+@@ -59,6 +59,7 @@
+     (by
+       intro i j
+       have ha := eq_neg_of_add_eq_zero_left (annihilator_anticommute Q i j)
++      dsimp only
+       rw [hs, star_neg, ha, neg_smul, smul_neg, neg_neg])
+     (by intro i; simp only [annihilator_square, smul_zero])
+   simpa only [coefficientPairAnnihilator, two_smul ℂ] using hh
+--- a/OAI/Analysis/LaughlinFock/PairNormalization.lean
++++ b/OAI/Analysis/LaughlinFock/PairNormalization.lean
+@@ -197,6 +197,7 @@
+   have hs := sum_eq_twice_upper (fun i j : Orbital Q => pairCoefficient Q p i j^2)
+     (by
+       intro i j
++      dsimp only
+       rw [pairCoefficient_sq Q p j i hQ hp, pairCoefficient_sq Q p i j hQ hp]
+       by_cases h : i.val+j.val = p+1
+       · have h' : j.val+i.val=p+1 := by omega
+--- a/OAI/Analysis/LaughlinFock/PolynomialPositivity.lean
++++ b/OAI/Analysis/LaughlinFock/PolynomialPositivity.lean
+@@ -83,9 +83,7 @@
+     exact_mod_cast hcoeff b
+   have hP := real_matrix_posSemidef_complex N
+     (symmetric_posSemidef_of_charpoly_coeffs N hN hC)
+-  convert hP using 1
+-  ext i j
+-  simp [N]
++  exact hP
+ 
+  
+ 
+--- a/OAI/Analysis/LaughlinFock/RationalFour.lean
++++ b/OAI/Analysis/LaughlinFock/RationalFour.lean
+@@ -62,7 +62,7 @@
+       polynomialCouplingCoefficient_rational 1 (by norm_num) z n a
+   unfold planarCopyCoefficient rationalCopyPolynomial
+   by_cases hjk : r.val.val ≤ j+k
+-  · rw [ite_eq_left ⟨r.property, hr, hD, hjk, hw⟩, ite_eq_left hjk, hCoupling, hCoupling,
++  · rw [if_pos ⟨r.property, hr, hD, hjk, hw⟩, if_pos hjk, hCoupling, hCoupling,
+       Rat.cast_mul]
+     have hs : Real.sqrt 2 * Real.sqrt (rationalCouplingWeight 1 r.val.val (j+k-r.val.val) j : ℝ) *
+         Real.sqrt (rationalCouplingWeight 1 (D-r.val.val) (T-D) p : ℝ) =
+@@ -76,7 +76,7 @@
+       rw [hc, Real.sqrt_mul (by exact_mod_cast (rationalCopyDiagonal_pos D r.val.val).le)]
+     linear_combination ((rationalCoupling 1 r.val.val (j+k-r.val.val) j : ℝ)*
+       (rationalCoupling 1 (D-r.val.val) (T-D) p : ℝ))*hs
+-  · rw [ite_eq_right (by tauto), ite_eq_right hjk]
++  · rw [if_neg (by tauto), if_neg hjk]
+     simp
+ 
+  
+@@ -137,7 +137,7 @@
+   apply Finset.sum_congr rfl
+   intro c _
+   by_cases hD : D ≤ rowFourLevel b c
+-  · rw [ite_eq_left hD,
++  · rw [if_pos hD,
+       planarCopyCoefficient_rational r _ _ _ hD rfl,
+       planarCopyCoefficient_rational s _ _ _ hD (rowFourLevel_symm c b)]
+     have hA : 0 ≤ (rationalAlphaWeight t.val b : ℝ) := by
+--- a/OAI/Analysis/LaughlinFock/RationalThree.lean
++++ b/OAI/Analysis/LaughlinFock/RationalThree.lean
+@@ -35,7 +35,7 @@
+ theorem planarThreeCoefficient_rational (z T p : ℕ) (hz : z ≤ T) :
+     planarThreeCoefficient z T p = (rationalCoupling 2 z (T-z) p : ℝ) *
+       Real.sqrt (rationalCouplingWeight 2 z (T-z) p : ℝ) := by
+-  rw [planarThreeCoefficient, ite_eq_left hz]
++  rw [planarThreeCoefficient, if_pos hz]
+   simpa only [Rat.cast_ofNat, show (1:ℝ)+2=3 by norm_num] using
+     polynomialCouplingCoefficient_rational 2 (by norm_num) z (T-z) p
+ 
+--- a/OAI/Analysis/LaughlinFock/RationalWedge.lean
++++ b/OAI/Analysis/LaughlinFock/RationalWedge.lean
+@@ -157,8 +157,12 @@
+ theorem factorialMode_prod {Q : ℕ} (A : Occupation Q) :
+     (∏ a ∈ A, factorialMode Q a) = (Real.sqrt (occupationFactorial A : ℝ) : ℂ) := by
+   unfold factorialMode occupationFactorial
+-  rw [Rat.cast_prod, Real.sqrt_prod _ (by intro a _; positivity)]
+-  simp
++  induction A using Finset.induction_on with
++  | empty => simp
++  | @insert a A ha ih =>
++    rw [Finset.prod_insert ha, Finset.prod_insert ha, ih, Rat.cast_mul,
++      Real.sqrt_mul (by positivity)]
++    simp
+ 
+ theorem planarFourWedgeMatrix_rational (D : ℕ) (r : CopyLabel D)
+     (A : SectorOccupation 24 4) :
+--- a/OAI/Analysis/LaughlinFock/RectangularOrbit.lean
++++ b/OAI/Analysis/LaughlinFock/RectangularOrbit.lean
+@@ -1,4 +1,5 @@
+ -- Adapted from OpenAI/math, Apache-2.0. See PORT.md for v4.24 changes.
++import Mathlib.Data.Matrix.Bilinear
+ import OAI.Analysis.LaughlinFock.Compat
+ import OAI.Analysis.LaughlinFock.Rotations
+ 
+@@ -18,7 +19,7 @@
+ theorem matrix_exp_intertwiner {ι κ : Type*}
+     [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+     (X : Matrix ι ι ℂ) (Y : Matrix κ κ ℂ) (C : Matrix κ ι ℂ)
+-    (h : Y*C = C*X) : exp Y * C = C * exp X := by
++    (h : Y*C = C*X) : exp ℂ Y * C = C * exp ℂ X := by
+   have hp (n : ℕ) : Y^n*C = C*X^n := by
+     induction n with
+     | zero => simp
+@@ -37,9 +38,10 @@
+ theorem matrix_intertwiner_generator_of_flow {ι κ : Type*}
+     [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+     (X : Matrix ι ι ℂ) (Y : Matrix κ κ ℂ) (C : Matrix κ ι ℂ)
+-    (h : ∀ t : ℝ, exp ((t:ℂ) • Y) * C = C * exp ((t:ℂ) • X)) :
++    (h : ∀ t : ℝ, exp ℂ ((t:ℂ) • Y) * C = C * exp ℂ ((t:ℂ) • X)) :
+     Y*C = C*X := by
+-  have he : (fun t : ℝ => exp (t • Y) * C) = (fun t : ℝ => C * exp (t • X)) := by
++  have he : (fun t : ℝ => exp ℝ (t • Y) * C) = (fun t : ℝ => C * exp ℝ (t • X)) := by
++    simp_rw [exp_eq_exp ℂ ℝ (Matrix κ κ ℂ), exp_eq_exp ℂ ℝ (Matrix ι ι ℂ)] at h
+     funext t
+     rw [RCLike.real_smul_eq_coe_smul (K:=ℂ), RCLike.real_smul_eq_coe_smul (K:=ℂ)]
+     exact h t
+@@ -47,10 +49,10 @@
+     |>.comp_hasDerivAt (0:ℝ) (hasDerivAt_exp_smul_const Y (0:ℝ))
+   have hR := (mulLeftLinearMap ι ℂ C).toContinuousLinearMap.restrictScalars ℝ |>.hasFDerivAt
+     |>.comp_hasDerivAt (0:ℝ) (hasDerivAt_exp_smul_const X (0:ℝ))
+-  change HasDerivAt (fun t : ℝ => exp (t • Y) * C) ((exp (0 • Y) * Y)*C) 0 at hL
+-  change HasDerivAt (fun t : ℝ => C * exp (t • X)) (C*(exp (0 • X)*X)) 0 at hR
++  change HasDerivAt (fun t : ℝ => exp ℝ (t • Y) * C) ((exp ℝ (0 • Y) * Y)*C) 0 at hL
++  change HasDerivAt (fun t : ℝ => C * exp ℝ (t • X)) (C*(exp ℝ (0 • X)*X)) 0 at hR
+   rw [he] at hL
+-  simpa only [zero_smul, exp_zero, Matrix.one_mul] using! hL.unique hR
++  simpa only [zero_smul, exp_zero, Matrix.one_mul] using hL.unique hR
+ 
+ end Exponential
+ 
+@@ -82,6 +84,7 @@
+       rw [← Matrix.mul_assoc ((g j)⁻¹).val (g j).val C, hj, Matrix.one_mul]
+     have heR : ((g j)⁻¹).val * (C*(g i).val) * ((g i)⁻¹).val = ((g j)⁻¹).val*C := by
+       rw [Matrix.mul_assoc ((g j)⁻¹).val (C*(g i).val), Matrix.mul_assoc C, hi, Matrix.mul_one]
++    dsimp only at he
+     rw [heL, heR] at he
+     exact he.symm
+ 
+@@ -103,7 +106,7 @@
+     apply Subgroup.topologicalClosure_minimal
+     · apply (Subgroup.closure_le _).2
+       rintro _ ⟨⟨s,t⟩,rfl⟩
+-      change exp ((t:ℂ) • X s j)*C = C*exp ((t:ℂ) • X s i)
++      change exp ℂ ((t:ℂ) • X s j)*C = C*exp ℂ ((t:ℂ) • X s i)
+       exact matrix_exp_intertwiner _ _ C (by simp only [Matrix.smul_mul, Matrix.mul_smul, hC s])
+     · exact intertwinerSubgroup_isClosed C
+   exact hle g.property
+--- a/OAI/Analysis/LaughlinFock/RelativePerturbation.lean
++++ b/OAI/Analysis/LaughlinFock/RelativePerturbation.lean
+@@ -1,5 +1,6 @@
+ -- Adapted from OpenAI/math, Apache-2.0. See PORT.md for v4.24 changes.
+ import OAI.Analysis.LaughlinFock.Compat
++import OAI.Analysis.LaughlinFock.TensorIdentity
+ import OAI.Analysis.LaughlinFock.LocalEnergy
+ 
+ namespace OAI
+@@ -216,7 +217,7 @@
+   intro i
+   apply tendsto_pi_nhds.mpr
+   intro j
+-  exact tendsto_finsetSum Finset.univ (fun b _ =>
++  exact tendsto_finset_sum Finset.univ (fun b _ =>
+     (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hA i) b).mul
+       (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hB b) j))
+ 
+@@ -432,7 +433,7 @@
+ 
+ theorem spectatorExtension_posSemidef (L R : ℕ) (M : FockMatrix L) (hM : M.PosSemidef) :
+     (spectatorExtension L R M).PosSemidef := by
+-  exact (hM.kronecker Matrix.PosSemidef.one).submatrix _
++  exact (hM.tensor_identity).submatrix _
+ 
+ @[simp] theorem spectatorExtension_zero (L R : ℕ) :
+     spectatorExtension L R 0 = 0 := by
+@@ -465,12 +466,12 @@
+     have he : (spectatorOrbital L R i).val + j.val ≠ p+1 := by
+       rw [spectatorOrbital_val]; omega
+     simp only [f, pairCoefficient_eq_sphericalPairCoefficient, sphericalPairCoefficient,
+-      ite_eq_right he, Complex.ofReal_zero, zero_smul, ite_self]
++      if_neg he, Complex.ofReal_zero, zero_smul, ite_self]
+   have hsright (i : Orbital (L+R)) (j : Fin R) : f i (spectatorOrbital L R j) = 0 := by
+     have he : i.val + (spectatorOrbital L R j).val ≠ p+1 := by
+       rw [spectatorOrbital_val]; omega
+     simp only [f, pairCoefficient_eq_sphericalPairCoefficient, sphericalPairCoefficient,
+-      ite_eq_right he, Complex.ofReal_zero, zero_smul, ite_self]
++      if_neg he, Complex.ofReal_zero, zero_smul, ite_self]
+   change _ = ∑ i, ∑ j, f i j
+   rw [← (orbitalMerge L R).sum_comp (fun i => ∑ j, f i j), Fintype.sum_sum_type]
+   have hright : (∑ i : Fin R, ∑ j, f (orbitalMerge L R (Sum.inr i)) j) = 0 := by
+--- a/OAI/Analysis/LaughlinFock/RelativeTransfer.lean
++++ b/OAI/Analysis/LaughlinFock/RelativeTransfer.lean
+@@ -105,7 +105,7 @@
+   intro s
+   have hf := Complex.continuous_ofReal.continuousAt.tendsto.comp (fourSpinRatio_tendsto D)
+   have ht := Complex.continuous_ofReal.continuousAt.tendsto.comp
+-    (tendsto_finsetSum Finset.univ (fun i _ => rowFourTrace_tendsto D (rows i).t.val (rows i).alpha r s))
++    (tendsto_finset_sum Finset.univ (fun i _ => rowFourTrace_tendsto D (rows i).t.val (rows i).alpha r s))
+   simpa only [fourComparison, planarFourComparison, Matrix.add_apply, Matrix.sub_apply,
+     Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, Function.comp_apply, Complex.ofReal_ofNat] using
+       ((hf.mul_const (targetCopy D r s)).sub ht).add_const ((ε : ℂ)*(1 : Matrix (CopyLabel D) (CopyLabel D) ℂ) r s)
+@@ -261,7 +261,7 @@
+   · intro Q
+     exact Finset.sum_nonneg (fun d _ => hρpos d Q)
+   · simpa only [Finset.sum_const_zero] using
+-      tendsto_finsetSum Finset.univ (fun d _ => hρlim d)
++      tendsto_finset_sum Finset.univ (fun d _ => hρlim d)
+   · intro D hD0 hD Q hQ
+     let d : Fin 23 := ⟨D-1, by omega⟩
+     have hd : d.val+1 = D := by dsimp [d]; omega
+--- a/OAI/Analysis/LaughlinFock/Rotations.lean
++++ b/OAI/Analysis/LaughlinFock/Rotations.lean
+@@ -1,6 +1,8 @@
+ -- Adapted from OpenAI/math, Apache-2.0. See PORT.md for v4.24 changes.
+ import OAI.Analysis.LaughlinFock.Compat
+ import OAI.Analysis.LaughlinFock.Flow
++import Mathlib.Analysis.CStarAlgebra.Matrix
++import Mathlib.Topology.Algebra.Star.Unitary
+ 
+ namespace OAI
+ 
+@@ -12,7 +14,10 @@
+ 
+ private theorem matrix_unitary_isClosed {ι : Type*} [Fintype ι] [DecidableEq ι] :
+     IsClosed (Matrix.unitaryGroup ι ℂ : Set (Matrix ι ι ℂ)) :=
+-  isClosed_unitary
++  (isClosed_eq (continuous_id.star.mul continuous_id)
++    (continuous_const (y := (1 : Matrix ι ι ℂ)))).inter
++    (isClosed_eq (continuous_id.mul continuous_id.star)
++      (continuous_const (y := (1 : Matrix ι ι ℂ))))
+ 
+ section UnitaryCompact
+ open scoped Matrix.Norms.Elementwise
+@@ -85,7 +90,7 @@
+   have hL : Continuous L := L.toContinuousLinearMap.continuous
+   change IsClosed {g : UnitaryFamily I | ∀ M,
+     L (unitaryConjugation (g i) M) = unitaryConjugation (g j) (L M)}
+-  simp_rw [Set.ofPred_forall]
++  simp_rw [Set.setOf_forall]
+   apply isClosed_iInter
+   intro M
+   apply isClosed_eq
+@@ -107,34 +112,34 @@
+  
+ private theorem rotation_exp_unitary {ι : Type*} [Fintype ι] [DecidableEq ι]
+     (A : Matrix ι ι ℂ) (hA : Aᴴ = -A) (t : ℝ) :
+-    exp ((t : ℂ) • A) ∈ Matrix.unitaryGroup ι ℂ := by
++    exp ℂ ((t : ℂ) • A) ∈ Matrix.unitaryGroup ι ℂ := by
+   let B : Matrix ι ι ℂ := (t : ℂ) • A
+   have hB : Bᴴ = -B := by
+     dsimp only [B]
+     rw [Matrix.conjTranspose_smul, hA]
+     simp
+-  have hstar : (exp B)ᴴ = exp (-B) := by
++  have hstar : (exp ℂ B)ᴴ = exp ℂ (-B) := by
+     rw [← Matrix.exp_conjTranspose, hB]
+-  change (exp B) ∈ unitary (Matrix ι ι ℂ)
+-  rw [Unitary.mem_iff]
+-  change (exp B)ᴴ * exp B = 1 ∧ exp B * (exp B)ᴴ = 1
++  change (exp ℂ B) ∈ unitary (Matrix ι ι ℂ)
++  rw [unitary.mem_iff]
++  change (exp ℂ B)ᴴ * exp ℂ B = 1 ∧ exp ℂ B * (exp ℂ B)ᴴ = 1
+   rw [hstar]
+   constructor
+-  · simpa only [neg_add_cancel, exp_zero] using!
+-      (exp_add_of_commute (Commute.refl B).neg_left).symm
+-  · simpa only [add_neg_cancel, exp_zero] using!
+-      (exp_add_of_commute (Commute.refl B).neg_right).symm
++  · simpa only [neg_add_cancel, exp_zero] using
++      (exp_add_of_commute (𝕂 := ℂ) (Commute.refl B).neg_left).symm
++  · simpa only [add_neg_cancel, exp_zero] using
++      (exp_add_of_commute (𝕂 := ℂ) (Commute.refl B).neg_right).symm
+ 
+ def rotationFlow (X : σ → ∀ j, Matrix (I j) (I j) ℂ)
+     (hX : ∀ s j, (X s j)ᴴ = -X s j) (s : σ) (t : ℝ) : UnitaryFamily I :=
+-  fun j => ⟨exp ((t : ℂ) • X s j), rotation_exp_unitary (X s j) (hX s j) t⟩
++  fun j => ⟨exp ℂ ((t : ℂ) • X s j), rotation_exp_unitary (X s j) (hX s j) t⟩
+ 
+ theorem rotationFlow_conjugation
+     (X : σ → ∀ j, Matrix (I j) (I j) ℂ)
+     (hX : ∀ s j, (X s j)ᴴ = -X s j) (s : σ) (t : ℝ) (j : J)
+     (M : Matrix (I j) (I j) ℂ) :
+     unitaryConjugation (rotationFlow X hX s t j) M =
+-      exp ((t : ℂ) • X s j) * M * exp ((t : ℂ) • (-X s j)) := by
++      exp ℂ ((t : ℂ) • X s j) * M * exp ℂ ((t : ℂ) • (-X s j)) := by
+   unfold unitaryConjugation rotationFlow
+   rw [← Matrix.exp_conjTranspose, Matrix.conjTranspose_smul, hX]
+   simp
+--- a/OAI/Analysis/LaughlinFock/RowTraces.lean
++++ b/OAI/Analysis/LaughlinFock/RowTraces.lean
+@@ -28,7 +28,7 @@
+       (wedgeAnnihilator Q k (fun A => W A b))ᴴ *
+         wedgeAnnihilator Q k (fun A => W A c) := by
+   rw [exteriorLift_congruence]
+-  simp [Matrix.single_apply, ite_smul, ite_and]
++  simp [Matrix.single, ite_smul, ite_and]
+ 
+  
+ 
+@@ -65,7 +65,7 @@
+ theorem single_bilinear {ι : Type*} [Fintype ι] [DecidableEq ι]
+     (b c : ι) (x y : ι → ℂ) :
+     star x ⬝ᵥ (Matrix.single b c 1 *ᵥ y) = star (x b) * y c := by
+-  simp [dotProduct, Matrix.mulVec, Matrix.single_apply, ite_mul, ite_and]
++  simp [dotProduct, Matrix.mulVec, Matrix.single, ite_mul, ite_and]
+ 
+  
+ 
+@@ -168,14 +168,14 @@
+ theorem rowThreeTrace_tendsto (z t : ℕ) (ℓ : ℝ) (a : RowEntry t → ℝ) :
+     Tendsto (fun Q => rowThreeTrace Q z t ℓ a) atTop (𝓝 (planarRowThreeTrace z t ℓ a)) := by
+   unfold rowThreeTrace planarRowThreeTrace
+-  apply tendsto_finsetSum
++  apply tendsto_finset_sum
+   intro T _
+   split_ifs
+   · have hX : Tendsto (fun Q => ∑ b : RowEntry t, if rowP b+rowJ b=T then
+         a b*sphericalThreeCoefficient Q z T (rowP b) else 0) atTop
+         (𝓝 (∑ b : RowEntry t, if rowP b+rowJ b=T then
+           a b*planarThreeCoefficient z T (rowP b) else 0)) := by
+-      apply tendsto_finsetSum
++      apply tendsto_finset_sum
+       intro b _
+       split_ifs
+       · exact (sphericalThreeCoefficient_tendsto z T (rowP b)).const_mul (a b)
+@@ -202,9 +202,9 @@
+     Tendsto (fun Q => rowFourTrace Q D t a r s) atTop (𝓝 (planarRowFourTrace D t a r s)) := by
+   unfold rowFourTrace planarRowFourTrace
+   apply Filter.Tendsto.neg
+-  apply tendsto_finsetSum
++  apply tendsto_finset_sum
+   intro b _
+-  apply tendsto_finsetSum
++  apply tendsto_finset_sum
+   intro c _
+   exact ((sphericalCopyCoefficient_tendsto D (rowFourLevel b c) r.val.val
+     (rowP b) (rowJ b) (rowI c)).const_mul (a b*a c)).mul
+--- a/OAI/Analysis/LaughlinFock/SpinSchur.lean
++++ b/OAI/Analysis/LaughlinFock/SpinSchur.lean
+@@ -17,18 +17,18 @@
+  
+ theorem matrix_commutes_generator_of_flow {ι : Type*} [Fintype ι] [DecidableEq ι]
+     (A X : Matrix ι ι ℂ)
+-    (h : ∀ t : ℝ, A * exp ((t : ℂ) • X) = exp ((t : ℂ) • X) * A) :
++    (h : ∀ t : ℝ, A * exp ℂ ((t : ℂ) • X) = exp ℂ ((t : ℂ) • X) * A) :
+     A * X = X * A := by
+   have hc (t : ℝ) : (t : ℂ) • X = t • X := by
+     exact (RCLike.real_smul_eq_coe_smul (K:=ℂ) t X).symm
+-  simp_rw [hc] at h
+-  have he : (fun t : ℝ => A * exp (t • X)) = (fun t => exp (t • X) * A) := funext h
++  simp_rw [exp_eq_exp ℂ ℝ (Matrix ι ι ℂ), hc] at h
++  have he : (fun t : ℝ => A * exp ℝ (t • X)) = (fun t => exp ℝ (t • X) * A) := funext h
+   have hd := hasDerivAt_exp_smul_const X (0 : ℝ)
+-  have h₁ : HasDerivAt (fun t : ℝ => A * exp (t • X))
+-      (A * (exp ((0 : ℝ) • X) * X)) 0 := hd.const_mul A
++  have h₁ : HasDerivAt (fun t : ℝ => A * exp ℝ (t • X))
++      (A * (exp ℝ ((0 : ℝ) • X) * X)) 0 := hd.const_mul A
+   have h₂ := hd.mul_const A
+   rw [he] at h₁
+-  simpa only [zero_smul, exp_zero, Matrix.one_mul] using! h₁.unique h₂
++  simpa only [zero_smul, exp_zero, Matrix.one_mul] using h₁.unique h₂
+ 
+  
+ 
+@@ -150,6 +150,7 @@
+       have ih' := ih (by omega)
+       intro i
+       have he := congrArg (fun R => R i (⟨k, by omega⟩ : Fin (m+1))) hL
++      dsimp only at he
+       rw [mul_spinLower_succ A i k (by omega)] at he
+       have hz : (spinLowerMatrix n * A) i ⟨k, by omega⟩ = 0 := by
+         simp only [Matrix.mul_apply, ih', mul_zero, Finset.sum_const_zero]
+@@ -165,6 +166,7 @@
+     (hR : (spinLowerMatrix n)ᴴ * A = A * (spinLowerMatrix m)ᴴ)
+     (i : Fin (n+1)) (hi : 0 < i.val) : A i 0 = 0 := by
+   have he := congrArg (fun R => R (⟨i.val-1, by omega⟩ : Fin (n+1)) 0) hR
++  dsimp only at he
+   rw [spinRaise_mul_pred A i hi, mul_spinRaise_zero] at he
+   have hs : (spinStep n i.val : ℂ) ≠ 0 := by
+     exact_mod_cast (spinStep_pos hi (by omega)).ne'
+--- a/OAI/Analysis/LaughlinFock/SpinTails.lean
++++ b/OAI/Analysis/LaughlinFock/SpinTails.lean
+@@ -91,7 +91,6 @@
+     ((tendsto_const_nhds (x := (3*(z:ℝ)-1))).sub
+       (tendsto_const_div_atTop_nhds_zero_nat ((z:ℝ)*(z+1))))
+   convert h using 1
+-  · simp [gramShift]
+   · simp only [sub_zero]
+     rw [mul_assoc, mul_comm ((3*(z:ℝ)-1)), ← mul_assoc, ← mul_pow]
+     congr 1
+--- a/OAI/Analysis/LaughlinFock/SquareSplitting.lean
++++ b/OAI/Analysis/LaughlinFock/SquareSplitting.lean
+@@ -67,7 +67,7 @@
+   apply Finset.sum_congr rfl
+   intro c _
+   simp only [Matrix.diagonal_apply, ite_smul, zero_smul]
+-  rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ c)]
++  rw [Finset.sum_ite_eq, if_pos (Finset.mem_univ c)]
+   split_ifs <;> simp only [one_smul]
+   rfl
+ 
+--- a/OAI/Analysis/LaughlinFock/TailOrbit.lean
++++ b/OAI/Analysis/LaughlinFock/TailOrbit.lean
+@@ -19,7 +19,7 @@
+   have ha := fockAverage_posSemidef Q _ (highestThreeAnnihilator_pair_posSemidef hQ hz)
+   rw [map_sub, fockAverage_highestThree hQ hz,
+     fockAverage_pair_family (by omega : 1 ≤ Q) (fun p : Fin (z+1) => p.val)
+-      (by intro p; have := p.isLt; omega), Fintype.card_fin] at ha
++      (by intro p; have := p.isLt; dsimp only; omega), Fintype.card_fin] at ha
+   have hn : ((3*Q-1-2*z : ℕ) : ℂ) ≠ 0 := by
+     exact_mod_cast (show 3*Q-1-2*z ≠ 0 by omega)
+   have hc : ((3*Q-1-2*z : ℕ) : ℂ) *
+@@ -104,9 +104,9 @@
+   have hz : z ≤ Q := by have := (Finset.mem_Ico.mp hm).2; omega
+   have hz₁ : 1 ≤ z := by have := (Finset.mem_Ico.mp hm).1; omega
+   by_cases ho : Odd z
+-  · rw [ite_eq_left ho]
++  · rw [if_pos ho]
+     exact threeSpinProjection_negative_bound hQ hz
+-  · rw [ite_eq_right ho, Complex.ofReal_zero, zero_smul, add_zero]
++  · rw [if_neg ho, Complex.ofReal_zero, zero_smul, add_zero]
+     exact (threeSpinProjection_lift_posSemidef Q z).smul
+       (by exact_mod_cast gramShift_even_nonneg (by omega : 1 ≤ Q) hz₁ hz (Nat.not_odd_iff_even.mp ho))
+ 
+--- a/OAI/Analysis/LaughlinFock/TensorBasis.lean
++++ b/OAI/Analysis/LaughlinFock/TensorBasis.lean
+@@ -39,7 +39,7 @@
+     · have hp : p ≤ z := by omega
+       have hq : q = z-p := by omega
+       simp only [coupledVector, Nat.add_zero, coupledCoefficient,
+-        ite_eq_left h, ite_eq_left (by omega : q+p = z)]
++        if_pos h, if_pos (by omega : q+p = z)]
+       rw [hq, highestCoefficient_swap hn hp]
+     · simp [coupledVector, h, show q+p ≠ z by omega]
+   | succ k ih =>
+@@ -50,8 +50,8 @@
+ 
+ theorem coupledCoefficient_swap {n z : ℕ} (hn : z ≤ n) (k p : ℕ) (hp : p ≤ z+k) :
+     coupledCoefficient n n z k (z+k-p) = (-1 : ℝ)^z * coupledCoefficient n n z k p := by
+-  simpa only [coupledVector, ite_eq_left (by omega : z+k-p+p = z+k),
+-    ite_eq_left (by omega : p+(z+k-p) = z+k)] using coupledVector_swap hn k p (z+k-p)
++  simpa only [coupledVector, if_pos (by omega : z+k-p+p = z+k),
++    if_pos (by omega : p+(z+k-p) = z+k)] using coupledVector_swap hn k p (z+k-p)
+ 
+  
+ 
+@@ -114,7 +114,7 @@
+ theorem gridEuclidean_inner (n m : ℕ) (f g : GridVector) :
+     inner ℝ (gridEuclidean n m f) (gridEuclidean n m g) = gridInner n m f g := by
+   rw [PiLp.inner_apply, Fintype.sum_prod_type]
+-  simp only [gridEuclidean, WithLp.ofLp_toLp, RCLike.inner_apply, conj_trivial]
++  simp only [gridEuclidean, RCLike.inner_apply, conj_trivial]
+   calc
+     _ = ∑ p : Fin (n+1), ∑ q ∈ Finset.range (m+1), g p.val q * f p.val q := by
+       apply Finset.sum_congr rfl
+--- a/OAI/Analysis/LaughlinFock/ThreeGram.lean
++++ b/OAI/Analysis/LaughlinFock/ThreeGram.lean
+@@ -64,7 +64,7 @@
+       apply Finset.sum_congr rfl
+       intro j _
+       by_cases hij : i<j
+-      · simp only [ite_eq_left hij, Matrix.smul_mul, Matrix.mul_smul, pair_creator_commutator]
++      · simp only [if_pos hij, Matrix.smul_mul, Matrix.mul_smul, pair_creator_commutator]
+         module
+       · simp [hij]
+     _ = _ := by rw [hsum]
+@@ -116,7 +116,7 @@
+     (A : Occupation Q) : (creator Q k * M) ∅ A = 0 := by
+   classical
+   have hz (B : Occupation Q) : creator Q k ∅ B = 0 := by
+-    apply ite_eq_right
++    apply if_neg
+     rintro ⟨_, h⟩
+     have := congrArg (fun S : Occupation Q => k ∈ S) h
+     simp at this
+--- a/OAI/Analysis/LaughlinFock/ThreeOrbit.lean
++++ b/OAI/Analysis/LaughlinFock/ThreeOrbit.lean
+@@ -31,7 +31,7 @@
+   · intro a _ ha
+     have han : a.val ≠ z := by
+       intro h; apply ha; exact Fin.ext h
+-    simp only [ite_eq_right han, Finset.sum_const_zero]
++    simp only [if_neg han, Finset.sum_const_zero]
+   · simp
+ 
+  
+--- a/OAI/Analysis/LaughlinFock/ThreeSpectrum.lean
++++ b/OAI/Analysis/LaughlinFock/ThreeSpectrum.lean
+@@ -142,7 +142,7 @@
+   classical
+   simpa only [EuclideanSpace.inner_single_left, EuclideanSpace.inner_single_right,
+     conj_trivial, one_mul, coupledBasis_apply, coupledEuclidean, gridEuclidean,
+-    PiLp.single_apply, eq_comm] using
++    EuclideanSpace.single_apply, eq_comm] using
+       (coupledBasis n m).sum_inner_mul_inner
+         (EuclideanSpace.single pq 1) (EuclideanSpace.single rs 1)
+ 
+@@ -194,7 +194,7 @@
+   simpa only [Matrix.mul_apply, Matrix.conjTranspose_apply,
+     threeCouplingMatrix, threeCoupledColumn, Complex.star_def, Complex.conj_ofReal,
+     Matrix.one_apply, Complex.ofReal_sum, Complex.ofReal_mul,
+-    pq, rs, Fin.val_cast, Prod.mk.injEq, Fin.cast_inj, ← Prod.ext_iff,
++    pq, rs, Fin.coe_cast, Prod.mk.injEq, Fin.cast_inj, ← Prod.ext_iff,
+     apply_ite, Complex.ofReal_one, Complex.ofReal_zero] using h
+ 
+  
+@@ -216,6 +216,7 @@
+       congrArg (fun v => v pj)
+         (threeWedgeMatrix_gram_eigenvector hQ (coupledIndex_bounds c).2.1 c.2.val)
+   have he' := congrArg (fun M => M * (threeCouplingMatrix Q)ᴴ) he
++  dsimp only at he'
+   rw [Matrix.mul_assoc, threeCouplingMatrix_complete Q (by omega), Matrix.mul_one] at he'
+   rw [he']
+   have hsum : Matrix.diagonal (fun c : CoupledIndex (2*Q-2) Q => (1+gramShift Q c.1.val : ℂ)) =
+@@ -282,7 +283,7 @@
+     by_cases h : c=d
+     · subst d
+       simp only [ite_true, mul_ite, mul_one, mul_zero]
+-      rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_range.mpr (by have := coupledIndex_bounds c; omega))]
++      rw [Finset.sum_ite_eq, if_pos (Finset.mem_range.mpr (by have := coupledIndex_bounds c; omega))]
+     · simp [h]
+   rw [hd]
+   simp only [threeSpinProjection, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
+--- a/OAI/Analysis/LaughlinFock/ThreeTraces.lean
++++ b/OAI/Analysis/LaughlinFock/ThreeTraces.lean
+@@ -89,7 +89,7 @@
+     (h : T < t ∨ 15 < T) : sphericalRowAmplitude Q z t T a = 0 := by
+   apply Finset.sum_eq_zero
+   intro b _
+-  rw [ite_eq_right]
++  rw [if_neg]
+   have hb := rowEntry_bounds b
+   omega
+ 

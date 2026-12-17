@@ -1,0 +1,214 @@
+def OAI.LaughlinFock.annihilator : (Q : ℕ) → OAI.LaughlinFock.Orbital Q → OAI.LaughlinFock.FockMatrix Q :=
+fun Q j A B => if j ∈ B ∧ A = Finset.erase B j then (-1) ^ {i ∈ B | i < j}.card else 0
+OAI.LaughlinFock.pairCoefficient_eq (Q p : ℕ) (i j : OAI.LaughlinFock.Orbital Q) :
+  OAI.LaughlinFock.pairCoefficient Q p i j =
+    if ↑i + ↑j = p + 1 then
+      (↑↑i - ↑↑j) *
+        √(↑(Q.descFactorial ↑i) * ↑(Q.descFactorial ↑j) * ↑p.factorial /
+            (↑Q * ↑((2 * Q - 2).descFactorial p) * ↑(↑i).factorial * ↑(↑j).factorial))
+    else 0
+def OAI.LaughlinFock.pairAnnihilator : (Q : ℕ) → ℕ → OAI.LaughlinFock.FockMatrix Q :=
+fun Q p =>
+  ∑ i,
+    ∑ j,
+      if i < j then
+        ↑(OAI.LaughlinFock.pairCoefficient Q p i j) •
+          (OAI.LaughlinFock.annihilator Q j * OAI.LaughlinFock.annihilator Q i)
+      else 0
+def OAI.LaughlinFock.hamiltonian : (Q : ℕ) → OAI.LaughlinFock.FockMatrix Q :=
+fun Q =>
+  ∑ p ∈ Finset.range (2 * Q - 1),
+    Matrix.conjTranspose (OAI.LaughlinFock.pairAnnihilator Q p) * OAI.LaughlinFock.pairAnnihilator Q p
+def OAI.LaughlinFock.gammaStar : ℝ :=
+4616733319001 / 10 ^ 14
+def OAI.LaughlinFock.FockInequality : ℕ → ℝ → Prop :=
+fun Q γ =>
+  (OAI.LaughlinFock.hamiltonian Q * OAI.LaughlinFock.hamiltonian Q - γ • OAI.LaughlinFock.hamiltonian Q).PosSemidef
+OAI.LaughlinFock.thm_fock (γ : ℝ) (_hγ : 0 < γ) (hγStar : γ < OAI.LaughlinFock.gammaStar) :
+  ∃ Qγ, 1 ≤ Qγ ∧ ∀ (Q : ℤ), Qγ ≤ Q → OAI.LaughlinFock.FockInequality Q.toNat γ
+OAI.FockCheck.LaughlinFock.same_matrix (Q : ℕ) :
+  OAI.FockCheck.LaughlinFock.hamiltonian Q = OAI.LaughlinFock.hamiltonian Q
+Laughlin.Occupied.Link.hamiltonian_eq (q : ℕ) :
+  (Laughlin.Occupied.Link.realize q) (OAI.LaughlinFock.hamiltonian q) = Laughlin.Occupied.Source.operator q
+Laughlin.Occupied.Source.verified : Laughlin.Occupied.Source.unperturbed
+Laughlin.Occupied.Source.bulk : Laughlin.Occupied.BulkGap
+def Laughlin.Occupied.Source.unperturbed : Prop :=
+∀ (γ : ℝ), 0 < γ → γ < 4616733319001 / 10 ^ 14 → ∀ᶠ (q : ℕ) in Filter.atTop, Laughlin.Occupied.Source.bound γ q
+def Laughlin.Occupied.Source.bound : ℝ → ℕ → Prop :=
+fun γ q =>
+  ∀ (x : Laughlin.Occupied.Space (q + 1)),
+    γ * inner ℝ x ((Laughlin.Occupied.Source.operator q) x) ≤
+      inner ℝ x ((Laughlin.Occupied.Source.operator q) ((Laughlin.Occupied.Source.operator q) x))
+def Laughlin.Occupied.Source.operator : (q : ℕ) → Laughlin.Occupied.End (q + 1) :=
+fun q =>
+  ∑ b ∈ Finset.Ico 1 (2 * q),
+    ContinuousLinearMap.adjoint (Laughlin.Occupied.Source.B q b) * Laughlin.Occupied.Source.B q b
+def Laughlin.Occupied.Lab.hamiltonian : {m : ℕ} → (q : ℕ) → Laughlin.Chart.Config m → Laughlin.Occupied.End (q + 1) :=
+fun {m} q p => Laughlin.Occupied.Source.operator q + ∑ i, Laughlin.Occupied.Lab.pin q (p i)
+def Laughlin.Occupied.Lab.records : ℕ → (ℝ → Laughlin.Chart.Config 2) → ℝ → ℂ → Prop :=
+fun N z T a =>
+  ∃ u,
+    ‖u 0‖ = 1 ∧
+      u 0 ∈ Laughlin.Occupied.sector (Laughlin.Chart.flux N 2 + 1) N ∧
+        (Laughlin.Occupied.Lab.hamiltonian (Laughlin.Chart.flux N 2) (z 0)) (u 0) = 0 ∧
+          (∀ s ∈ Set.Icc 0 1,
+              HasDerivAt u
+                ((-Complex.I * ↑T) • (Laughlin.Occupied.Lab.hamiltonian (Laughlin.Chart.flux N 2) (z s)) (u s)) s) ∧
+            a = inner ℂ (u 0) (u 1)
+def Laughlin.Fock.field : (q : ℕ) → ℂ → OAI.LaughlinFock.FockMatrix q :=
+fun q z => ∑ i, (↑√↑(q.choose ↑i) * z ^ ↑i * ↑(√(1 + Complex.normSq z))⁻¹ ^ q) • OAI.LaughlinFock.annihilator q i
+def Laughlin.Fock.pinned : {m : ℕ} → (q : ℕ) → (Fin m → ℂ) → OAI.LaughlinFock.FockMatrix q :=
+fun {m} q p =>
+  OAI.LaughlinFock.hamiltonian q + ∑ i, Matrix.conjTranspose (Laughlin.Fock.field q (p i)) * Laughlin.Fock.field q (p i)
+def Laughlin.Fock.act : {q : ℕ} →
+  OAI.LaughlinFock.FockMatrix q → OAI.LaughlinFock.FockSpace q → OAI.LaughlinFock.FockSpace q :=
+fun {q} A x => WithLp.toLp 2 (Matrix.mulVec A (WithLp.ofLp x))
+def Laughlin.Fock.records : ℕ → (ℝ → Fin 2 → ℂ) → ℝ → ℂ → Prop :=
+fun N p T a =>
+  let q := 3 * (N - 1) + 2;
+  ∃ u,
+    ‖u 0‖ = 1 ∧
+      (∀ (A : OAI.LaughlinFock.Occupation q), Finset.card A ≠ N → u 0 A = 0) ∧
+        Laughlin.Fock.act (Laughlin.Fock.pinned q (p 0)) (u 0) = 0 ∧
+          (∀ s ∈ Set.Icc 0 1,
+              HasDerivAt u ((-Complex.I * ↑T) • Laughlin.Fock.act (Laughlin.Fock.pinned q (p s)) (u s)) s) ∧
+            a = inner ℂ (u 0) (u 1)
+Laughlin.Fock.pinned_eq {m : ℕ} (q : ℕ) (p : Fin m → ℂ) :
+  (Laughlin.Occupied.Link.realize q) (Laughlin.Fock.pinned q p) = Laughlin.Occupied.Lab.hamiltonian q p
+Laughlin.Fock.records_iff (N : ℕ) (p : ℝ → Fin 2 → ℂ) (T : ℝ) (a : ℂ) :
+  Laughlin.Fock.records N p T a ↔ Laughlin.Occupied.Lab.records N p T a
+Laughlin.Fock.conservation {q m N : ℕ} {p : ℝ → Fin m → ℂ} {T : ℝ} {u : ℝ → OAI.LaughlinFock.FockSpace q}
+  (hn : ‖u 0‖ = 1) (hs : ∀ (A : OAI.LaughlinFock.Occupation q), Finset.card A ≠ N → u 0 A = 0)
+  (hd : ∀ s ∈ Set.Icc 0 1, HasDerivAt u ((-Complex.I * ↑T) • Laughlin.Fock.act (Laughlin.Fock.pinned q (p s)) (u s)) s)
+  (t : ℝ) : t ∈ Set.Icc 0 1 → ‖u t‖ = 1 ∧ ∀ (A : OAI.LaughlinFock.Occupation q), Finset.card A ≠ N → u t A = 0
+def Laughlin.Fock.affineField : (q : ℕ) → ℂ → OAI.LaughlinFock.FockMatrix q :=
+fun q z => ∑ i, (↑√↑(q.choose ↑i) * z ^ ↑i) • OAI.LaughlinFock.annihilator q i
+Laughlin.Fock.evaluate.eq_1 (q : ℕ) (x✝ : OAI.LaughlinFock.FockSpace q) (x_3 : Laughlin.Chart.Config 0) :
+  Laughlin.Fock.evaluate q x_3 x✝ = x✝ ∅
+Laughlin.Fock.evaluate.eq_2 (q : ℕ) (x✝ : OAI.LaughlinFock.FockSpace q) (n : ℕ) (z : Laughlin.Chart.Config (n + 1)) :
+  Laughlin.Fock.evaluate q z x✝ =
+    Laughlin.Fock.evaluate q (Fin.tail z) (Laughlin.Fock.act (Laughlin.Fock.affineField q (z 0)) x✝)
+Laughlin.Fock.evaluate_eq {q n : ℕ} (z : Laughlin.Chart.Config n) (w : OAI.LaughlinFock.FockSpace q) :
+  Laughlin.Fock.evaluate q z w = (Laughlin.Occupied.Cut.chart q n) w z
+Laughlin.Fock.wave_formula {N : ℕ} (p : Laughlin.Chart.Config 2) (z : Laughlin.Chart.Config N) :
+  Laughlin.Chart.wave p z = (∏ i, ∏ j, if i < j then (z j - z i) ^ 3 else 1) * ∏ i, (z i - p 0) * (z i - p 1)
+def Laughlin.Fock.prepared : (N : ℕ) →
+  Laughlin.Chart.Config 2 → OAI.LaughlinFock.FockSpace (Laughlin.Chart.flux N 2) → Prop :=
+fun N p w =>
+  ∃ c,
+    c ≠ 0 ∧
+      ∀ (z : Laughlin.Chart.Config N),
+        c * Laughlin.Fock.evaluate (Laughlin.Chart.flux N 2) z w =
+          (∏ i, ∏ j, if i < j then (z j - z i) ^ 3 else 1) * ∏ i, (z i - p 0) * (z i - p 1)
+def Laughlin.Braid.phase : ℝ → ℂ :=
+fun θ => Complex.exp (↑θ * Complex.I)
+def Laughlin.Braid.circle : ℝ → ℝ → ℝ → ℂ :=
+fun r ω t => ↑r * Laughlin.Braid.phase (ω * t)
+def Laughlin.Braid.exchange : ℝ → ℝ → Laughlin.Chart.Config 2 :=
+fun r t => ![Laughlin.Braid.circle r Real.pi t, -Laughlin.Braid.circle r Real.pi t]
+def Laughlin.Braid.control : ℝ → ℝ → ℝ → Laughlin.Chart.Config 2 :=
+fun r R t => ![Laughlin.Braid.circle r (2 * Real.pi) t, ↑R]
+def Laughlin.Fock.waveRecords : ℕ → (ℝ → Fin 2 → ℂ) → ℝ → ℂ → Prop :=
+fun N p T a =>
+  let q := 3 * (N - 1) + 2;
+  ∃ u,
+    (∀ s ∈ Set.Icc 0 1, ‖u s‖ = 1 ∧ ∀ (A : OAI.LaughlinFock.Occupation q), Finset.card A ≠ N → u s A = 0) ∧
+      Laughlin.Fock.prepared N (p 0) (u 0) ∧
+        (∀ s ∈ Set.Icc 0 1,
+            HasDerivAt u ((-Complex.I * ↑T) • Laughlin.Fock.act (Laughlin.Fock.pinned q (p s)) (u s)) s) ∧
+          a = inner ℂ (u 0) (u 1)
+Laughlin.Fock.equivalence {p : ℝ → Fin 2 → ℂ} (hp : Function.Injective (p 0)) :
+  ∀ᶠ (N : ℕ) in Filter.atTop,
+    ∀ (T : ℝ) (a : ℂ), Laughlin.Fock.waveRecords N p T a ↔ Laughlin.Occupied.Lab.records N p T a
+Laughlin.Fock.estimate {r R : ℝ} (hr : 0 < r) (hR : r < R) :
+  ∃ c C,
+    0 < c ∧
+      0 < C ∧
+        ∀ᶠ (N : ℕ) in Filter.atTop,
+          ∀ (T : ℝ),
+            C * ↑N ≤ T →
+              (∃! x, Laughlin.Fock.waveRecords N (Laughlin.Braid.exchange r) T x) ∧
+                (∃! y, Laughlin.Fock.waveRecords N (Laughlin.Braid.control r R) T y) ∧
+                  ∀ (x y : ℂ),
+                    Laughlin.Fock.waveRecords N (Laughlin.Braid.exchange r) T x →
+                      Laughlin.Fock.waveRecords N (Laughlin.Braid.control r R) T y →
+                        1 / 2 ≤ ‖y‖ ∧
+                          ‖x / y - Complex.exp (↑(Real.pi / 3) * Complex.I)‖ ≤ C * (↑N / T + Real.exp (-c * √↑N))
+Laughlin.Fock.exchange {r R : ℝ} (hr : 0 < r) (hR : r < R) {T : ℕ → ℝ} (duration : ∀ᶠ (N : ℕ) in Filter.atTop, 0 < T N)
+  (clock : Filter.Tendsto (fun N => ↑N / T N) Filter.atTop (nhds 0)) :
+  ∃ x y,
+    (∀ᶠ (N : ℕ) in Filter.atTop,
+        Laughlin.Fock.waveRecords N (Laughlin.Braid.exchange r) (T N) (x N) ∧
+          Laughlin.Fock.waveRecords N (Laughlin.Braid.control r R) (T N) (y N) ∧ 1 / 2 ≤ ‖y N‖) ∧
+      Filter.Tendsto (fun N => x N / y N) Filter.atTop (nhds (Complex.exp (↑(Real.pi / 3) * Complex.I)))
+Laughlin.Fock.exchange_limit {r R : ℝ} (hr : 0 < r) (hR : r < R) {T : ℕ → ℝ}
+  (duration : ∀ᶠ (N : ℕ) in Filter.atTop, 0 < T N) (clock : Filter.Tendsto (fun N => ↑N / T N) Filter.atTop (nhds 0))
+  {x y : ℕ → ℂ}
+  (runs :
+    ∀ᶠ (N : ℕ) in Filter.atTop,
+      Laughlin.Fock.waveRecords N (Laughlin.Braid.exchange r) (T N) (x N) ∧
+        Laughlin.Fock.waveRecords N (Laughlin.Braid.control r R) (T N) (y N)) :
+  Filter.Tendsto (fun N => x N / y N) Filter.atTop (nhds (Complex.exp (↑(Real.pi / 3) * Complex.I)))
+Laughlin.Fock.unit_exchange :
+  ∃ x y,
+    (∀ᶠ (N : ℕ) in Filter.atTop,
+        Laughlin.Fock.waveRecords N (Laughlin.Braid.exchange 1) (↑N ^ 2) (x N) ∧
+          Laughlin.Fock.waveRecords N (Laughlin.Braid.control 1 2) (↑N ^ 2) (y N) ∧ 1 / 2 ≤ ‖y N‖) ∧
+      Filter.Tendsto (fun N => x N / y N) Filter.atTop (nhds (Complex.exp (↑(Real.pi / 3) * Complex.I)))
+Laughlin.Statistics.recorded {r R : ℝ} (hr : 0 < r) (hR : r < R) :
+  ∃ c C,
+    0 < c ∧
+      0 < C ∧
+        ∀ᶠ (N : ℕ) in Filter.atTop,
+          ∀ (T : ℝ),
+            C * ↑N ≤ T →
+              (∃! x, Laughlin.Occupied.Lab.records N (Laughlin.Braid.exchange r) T x) ∧
+                (∃! y, Laughlin.Occupied.Lab.records N (Laughlin.Braid.control r R) T y) ∧
+                  ∀ (x y : ℂ),
+                    Laughlin.Occupied.Lab.records N (Laughlin.Braid.exchange r) T x →
+                      Laughlin.Occupied.Lab.records N (Laughlin.Braid.control r R) T y →
+                        1 / 2 ≤ ‖y‖ ∧
+                          ‖x / y - Complex.exp (↑(Real.pi / 3) * Complex.I)‖ ≤ C * (↑N / T + Real.exp (-c * √↑N))
+Laughlin.Statistics.recorded_limit {r R : ℝ} (hr : 0 < r) (hR : r < R) {T : ℕ → ℝ}
+  (duration : ∀ᶠ (N : ℕ) in Filter.atTop, 0 < T N) (clock : Filter.Tendsto (fun N => ↑N / T N) Filter.atTop (nhds 0))
+  {x y : ℕ → ℂ}
+  (runs :
+    ∀ᶠ (N : ℕ) in Filter.atTop,
+      Laughlin.Occupied.Lab.records N (Laughlin.Braid.exchange r) (T N) (x N) ∧
+        Laughlin.Occupied.Lab.records N (Laughlin.Braid.control r R) (T N) (y N)) :
+  Filter.Tendsto (fun N => x N / y N) Filter.atTop (nhds (Complex.exp (↑(Real.pi / 3) * Complex.I)))
+Laughlin.Statistics.realized_exchange {r R : ℝ} (hr : 0 < r) (hR : r < R) {T : ℕ → ℝ}
+  (duration : ∀ᶠ (N : ℕ) in Filter.atTop, 0 < T N) (clock : Filter.Tendsto (fun N => ↑N / T N) Filter.atTop (nhds 0)) :
+  ∃ x y,
+    (∀ᶠ (N : ℕ) in Filter.atTop,
+        Laughlin.Occupied.Lab.records N (Laughlin.Braid.exchange r) (T N) (x N) ∧
+          Laughlin.Occupied.Lab.records N (Laughlin.Braid.control r R) (T N) (y N) ∧ 1 / 2 ≤ ‖y N‖) ∧
+      Filter.Tendsto (fun N => x N / y N) Filter.atTop (nhds (Complex.exp (↑(Real.pi / 3) * Complex.I)))
+Laughlin.Statistics.winding {r b : ℝ} {T S : ℕ → ℝ} (hr : 0 < r) (hb : r < b) (ht : ∀ᶠ (N : ℕ) in Filter.atTop, 0 < T N)
+  (clock : Filter.Tendsto (fun N => ↑N / T N) Filter.atTop (nhds 0)) (hs : ∀ᶠ (N : ℕ) in Filter.atTop, 0 < S N)
+  (other : Filter.Tendsto (fun N => ↑N / S N) Filter.atTop (nhds 0)) :
+  Filter.Tendsto (fun N => Laughlin.Occupied.Lab.control r 0 T N / Laughlin.Occupied.Lab.control r b S N) Filter.atTop
+    (nhds (Complex.exp (↑(2 * Real.pi / 3) * Complex.I)))
+Laughlin.Statistics.closed {m : ℕ} [NeZero m] {z : ℝ → Laughlin.Chart.Config m} (P : Laughlin.Braid.Closed z) :
+  ∃ c C,
+    0 < c ∧
+      0 < C ∧
+        ∀ᶠ (N : ℕ) in Filter.atTop,
+          ∀ (T : ℝ),
+            0 < T →
+              (∃! a, Laughlin.Occupied.Lab.braid N z T a) ∧
+                ‖Laughlin.Occupied.Lab.result N z T - Laughlin.Braid.phase (Laughlin.Braid.angleAt N z)‖ ≤
+                  C * (↑N / T + Real.exp (-c * √↑N))
+Laughlin.Statistics.six {t : ℕ → ℝ} (ht : ∀ᶠ (n : ℕ) in Filter.atTop, 0 < t n)
+  {x : (n : ℕ) → ↥(Laughlin.Occupied.Mobile.SectionSpace n 6)}
+  (hx : ∀ᶠ (n : ℕ) in Filter.atTop, Laughlin.Occupied.Mobile.ground (t n) (x n)) :
+  Laughlin.Tracer.CriticalLaw Laughlin.Occupied.Globe.law Laughlin.Occupied.Globe.chord (fun n => Real.log ↑n / 2)
+    fun n => Laughlin.Occupied.Mobile.density (x n)
+Laughlin.Statistics.agree {s : ℝ} {T : ℕ → ℝ} (hs : 0 < s) (clock : Filter.Tendsto T Filter.atTop Filter.atTop)
+  {S : ℕ → ℝ} (slow : Filter.Tendsto S Filter.atTop Filter.atTop) :
+  Filter.Tendsto
+    (fun N =>
+      Laughlin.Braid.phase (Real.pi * (s / 2)) * Laughlin.Bargmann.amplitude N s (T N) -
+        Laughlin.Occupied.Lab.exchange (Laughlin.Split.radius N s) S N /
+          Laughlin.Occupied.Lab.control (Laughlin.Split.radius N s) 1 S N)
+    Filter.atTop (nhds 0)

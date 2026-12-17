@@ -1,0 +1,32 @@
+check,comparisons,max_abs_residual
+Gaussian entropy,11,3.94129173741931e-14
+R and V trace,36,8.5265128291212e-14
+ancilla Bell fidelity,32,9.99200722162641e-16
+atomic optimality,18,1.11022302462516e-16
+bonding basis Hamiltonian,3,8.88178419700125e-16
+bonding basis exchange,3,0
+classical upper for R,36,1.11022302462516e-16
+confidence fidelity,64,2.22044604925031e-16
+confidence flag,64,4.44089209850063e-16
+cubic comparison ratio exceeds 0.14,5,0
+exchange dimension,2,0
+hard vs soft information,671,1.11022302462516e-14
+independent swap,12,8.88178419700125e-15
+infinite temperature,34,1.3988810110277e-14
+largest bonding action,5,4.2632564145606e-14
+largest exchange action,5,0
+open-chain Fourier scores,16,1.0946799022804e-13
+open-chain renewal,16,1.0946799022804e-13
+orientation stabilizer,32,1.27675647831893e-15
+particle-hole F_count,144,1.99840144432528e-15
+particle-hole I_score,144,5.10702591327572e-15
+particle-hole S_all,144,1.02140518265514e-14
+particle-hole g,144,8.04911692853238e-15
+particle-hole p,144,8.99280649946377e-15
+particle-hole sector_weight,144,2.90878432451791e-14
+phase stabilizer,32,0
+positive interval bound,24,5.60884888881064e-16
+two-copy sector F_count,18,1.22124532708767e-15
+two-copy sector I_score,18,4.77395900588817e-15
+two-copy sector tie,18,8.88178419700125e-16
+two-copy sector wrong,18,1.06858966120171e-15

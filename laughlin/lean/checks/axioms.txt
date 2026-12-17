@@ -1,0 +1,34 @@
+Checked 1175 Laughlin and 296 OAI modules (25117 entries). Axioms: [propext, Quot.sound, Classical.choice]
+Checked 112 Statistics and Fock theorem entries for direct gap predicates, including internal proof helpers.
+Checked 50721 transitive dependencies of 83 non-internal statements, including equation lemmas. No external gap predicate occurs.
+Laughlin.Statistics.recorded uses the records, matrix identity, Fock theorem, all 23 four-particle certificates and all 636 trace entries.
+Laughlin.Statistics.recorded_limit uses the records, matrix identity, Fock theorem, all 23 four-particle certificates and all 636 trace entries.
+Laughlin.Statistics.realized_exchange uses the records, matrix identity, Fock theorem, all 23 four-particle certificates and all 636 trace entries.
+Laughlin.Fock.estimate uses the records, matrix identity, Fock theorem, all 23 four-particle certificates and all 636 trace entries.
+Laughlin.Fock.exchange uses the records, matrix identity, Fock theorem, all 23 four-particle certificates and all 636 trace entries.
+Laughlin.Fock.exchange_limit uses the records, matrix identity, Fock theorem, all 23 four-particle certificates and all 636 trace entries.
+Laughlin.Fock.unit_exchange uses the records, matrix identity, Fock theorem, all 23 four-particle certificates and all 636 trace entries.
+Laughlin.Fock.unit_exchange has no parameters or hypotheses.
+Checked 17925 dependencies of the closed statement. It uses the microscopic matrices, initial polynomial and ODE directly. Only the proof uses the gap theorem.
+'OAI.LaughlinFock.thm_fock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OAI.FockCheck.LaughlinFock.thm_fock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laughlin.Occupied.Link.hamiltonian_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laughlin.Occupied.Source.verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laughlin.Occupied.Source.bulk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laughlin.Statistics.recorded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laughlin.Statistics.recorded_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laughlin.Statistics.realized_exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laughlin.Fock.pinned_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laughlin.Fock.records_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laughlin.Fock.conservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laughlin.Fock.evaluate_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laughlin.Fock.waveRecords_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laughlin.Fock.estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laughlin.Fock.exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laughlin.Fock.exchange_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laughlin.Fock.unit_exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laughlin.Statistics.index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laughlin.Statistics.winding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laughlin.Statistics.screening' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laughlin.Statistics.six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laughlin.Statistics.agree' depends on axioms: [propext, Classical.choice, Quot.sound]

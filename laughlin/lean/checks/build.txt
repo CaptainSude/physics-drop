@@ -1,0 +1,44 @@
+Lean verification of the spherical Laughlin exchange proof
+17 December 2026, UTC
+
+One build used the existing core cache. A separate build compiled all
+1,471 library modules from source in an empty project build directory.
+The two builds used the same fixed Lean and mathlib dependencies.
+The following commands gave identical output in the two directories.
+
+  export LEAN_NUM_THREADS=1
+  lean --version
+  lake --version
+  lake --no-cache build
+  lake --no-build build Laughlin.FockExchange
+  lake --no-build build OAI.Analysis.LaughlinFock.Main
+  lake --no-build --rehash build
+
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Lake version 5.0.0-src+797c613 (Lean version 4.24.0)
+Build completed successfully (4250 jobs).
+All targets up-to-date (3916 jobs).
+All targets up-to-date (2959 jobs).
+All targets up-to-date (4250 jobs).
+
+Comparison of the source trees and compiled files
+
+Matched 1471 library sources by SHA-256.
+Aggregate SHA-256 049bae6fef8d9594cb52a517c62f76ab74093c182c96ba92278c2467d9b4fac5
+Matched 6 drivers and build files by SHA-256.
+Aggregate SHA-256 d5a9a96f625748ac8df7a6ec9cc8ca4b0701b2ed5e6152c42bb259c0956f8cb6
+Matched 1471 .olean files by SHA-256.
+Aggregate SHA-256 47796ad03b38d9519c3164308be8d683014de073f1fee7e14ca2866d22be5244
+Matched 1471 .ilean files by SHA-256.
+Aggregate SHA-256 91223484f86b097e0aacab7d1fb41f63e77be5c7c0877a671c85093b1b076209
+Verified 1471 Lake records for separate, locally compiled library modules in the fresh build.
+
+Each aggregate hashes the concatenation of the UTF-8 project-relative
+path, one NUL byte and the 32 raw SHA-256 bytes of each file in turn.
+The module order is Laughlin.lean followed by the sorted Lean sources
+under Laughlin/ then OAI/. Compiled paths start at .lake/build/lib/lean/.
+The six other files, in order, are Audit.lean, Inspect.lean, Replay.lean,
+lakefile.toml, lean-toolchain and lake-manifest.json.
+
+Compiled file digests describe these builds on this platform. They are
+not prerequisites for verifying the Lean sources.

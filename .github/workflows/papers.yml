@@ -1,0 +1,53 @@
+name: Papers and numerics
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    name: Reproduce the bilayer calculations and typeset both papers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install numerical and typesetting dependencies
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            texlive-latex-extra texlive-fonts-recommended texlive-pictures \
+            lmodern fonts-dejavu-core poppler-utils
+          python -m pip install --only-binary=:all: -r bilayer/research/requirements.txt
+      - name: Verify the data, recompute all tables and figures, and build the bilayer paper
+        working-directory: bilayer/research
+        run: |
+          sha256sum --quiet -c SHA256SUMS
+          python reproduce.py
+      - name: Typeset the exchange paper
+        working-directory: laughlin
+        run: |
+          mkdir -p build
+          for pass in 1 2; do
+            pdflatex -halt-on-error -interaction=nonstopmode -output-directory=build laughlin-exchange-angle.tex
+          done
+          if grep -E 'There were undefined|multiply defined|Missing character' build/laughlin-exchange-angle.log; then exit 1; fi
+      - name: Read back both PDF pairs
+        run: |
+          set -euo pipefail
+          for pdf in laughlin/{,build/}laughlin-exchange-angle.pdf bilayer/one-exchange-bit.pdf bilayer/research/build/bilayer.pdf; do
+            pdfinfo "$pdf" | grep -E '^(Title|Pages):'
+            pdftotext "$pdf" "$RUNNER_TEMP/paper.txt"
+            test -s "$RUNNER_TEMP/paper.txt"
+            if grep -F '??' "$RUNNER_TEMP/paper.txt"; then exit 1; fi
+          done
+          echo "Rebuilt both papers and checked the numerical tables and archive statistics. This job tests reproducibility. The separate Lean workflow checks the exchange proof." >> "$GITHUB_STEP_SUMMARY"

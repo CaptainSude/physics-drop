@@ -1,0 +1,37 @@
+name: Prepare Lean
+description: Install the pinned toolchain and fetch only external Mathlib artifacts.
+runs:
+  using: composite
+  steps:
+    - name: Check source integrity and install Lean
+      working-directory: laughlin/lean
+      shell: bash
+      run: |
+        set -euo pipefail
+        sha256sum --quiet -c SHA256SUMS
+        curl -fsSL --retry 4 -o "$RUNNER_TEMP/elan.tar.gz" \
+          https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+        echo "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  $RUNNER_TEMP/elan.tar.gz" | sha256sum -c -
+        tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+        "$RUNNER_TEMP/elan-init" -y --no-modify-path --default-toolchain none
+        echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+        "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+    - name: Prepare Mathlib at the manifest revision
+      working-directory: laughlin/lean
+      shell: bash
+      env:
+        MATHLIB_NO_CACHE_ON_UPDATE: "1"
+      run: |
+        set -euo pipefail
+        lean --version
+        mkdir -p .lake/packages
+        git clone --depth 1 --branch v4.24.0 https://github.com/leanprover-community/mathlib4.git .lake/packages/mathlib
+        test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$(jq -r '.packages[] | select(.name == "mathlib") | .rev' lake-manifest.json)"
+        mapfile -t modules < checks/mathlib.txt
+        for attempt in 1 2 3; do
+          if lake exe cache get "${modules[@]}"; then break; fi
+          if [[ $attempt == 3 ]]; then exit 1; fi
+          sleep 10
+        done
+        git diff --exit-code -- lake-manifest.json
+        df -h .

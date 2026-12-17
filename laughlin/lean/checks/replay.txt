@@ -1,0 +1,77 @@
+Excluded 20 compiler-generated ._unsafe_rec helpers.
+Checked 70 duplicate entries for identical contents.
+The proof depends on 80919 distinct declarations including [propext, Classical.choice, Quot.sound].
+Replayed 500 dependency modules through Mathlib.Algebra.BigOperators.Ring.Finset.
+Replayed 1000 dependency modules through Mathlib.Topology.MetricSpace.Isometry.
+Replayed 1500 dependency modules through Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas.
+Rechecked dependencies from 1771 external modules starting with an empty kernel environment.
+Identical project entries verified among the dependencies: 1.
+Rechecking 25026 distinct declarations from 1471 modules.
+Replayed 34/1471 through OAI.Analysis.LaughlinFock.CertificateRows.
+Replayed 76/1471 through OAI.Analysis.LaughlinFock.Certificate01.
+Replayed 77/1471 through OAI.Analysis.LaughlinFock.Certificate02.
+Replayed 78/1471 through OAI.Analysis.LaughlinFock.Certificate03.
+Replayed 79/1471 through OAI.Analysis.LaughlinFock.Certificate04.
+Replayed 86/1471 through OAI.Analysis.LaughlinFock.Certificate05Data.
+Replayed 88/1471 through OAI.Analysis.LaughlinFock.Certificate05.
+Replayed 89/1471 through OAI.Analysis.LaughlinFock.Certificate06.
+Replayed 90/1471 through OAI.Analysis.LaughlinFock.Certificate07Data.
+Replayed 91/1471 through OAI.Analysis.LaughlinFock.Certificate07.
+Replayed 127/1471 through OAI.Analysis.LaughlinFock.Certificate08Data.
+Replayed 128/1471 through OAI.Analysis.LaughlinFock.Certificate08.
+Replayed 159/1471 through OAI.Analysis.LaughlinFock.Certificate09Data.
+Replayed 160/1471 through OAI.Analysis.LaughlinFock.Certificate09.
+Replayed 188/1471 through OAI.Analysis.LaughlinFock.Certificate10Data.
+Replayed 189/1471 through OAI.Analysis.LaughlinFock.Certificate10.
+Replayed 200/1471 through OAI.Analysis.LaughlinFock.Sparse1111.
+Replayed 214/1471 through OAI.Analysis.LaughlinFock.Certificate11Data.
+Replayed 215/1471 through OAI.Analysis.LaughlinFock.Certificate11.
+Replayed 216/1471 through OAI.Analysis.LaughlinFock.Certificate12Data.
+Replayed 217/1471 through OAI.Analysis.LaughlinFock.Certificate12.
+Replayed 235/1471 through OAI.Analysis.LaughlinFock.Certificate13Data.
+Replayed 236/1471 through OAI.Analysis.LaughlinFock.Certificate13.
+Replayed 250/1471 through OAI.Analysis.LaughlinFock.Certificate14Data.
+Replayed 251/1471 through OAI.Analysis.LaughlinFock.Certificate14.
+Replayed 260/1471 through OAI.Analysis.LaughlinFock.Certificate15Data.
+Replayed 261/1471 through OAI.Analysis.LaughlinFock.Certificate15.
+Replayed 267/1471 through OAI.Analysis.LaughlinFock.Certificate16Data.
+Replayed 268/1471 through OAI.Analysis.LaughlinFock.Certificate16.
+Replayed 272/1471 through OAI.Analysis.LaughlinFock.Certificate17Data.
+Replayed 273/1471 through OAI.Analysis.LaughlinFock.Certificate17.
+Replayed 276/1471 through OAI.Analysis.LaughlinFock.Certificate18Data.
+Replayed 277/1471 through OAI.Analysis.LaughlinFock.Certificate18.
+Replayed 279/1471 through OAI.Analysis.LaughlinFock.Certificate19Data.
+Replayed 280/1471 through OAI.Analysis.LaughlinFock.Certificate19.
+Replayed 282/1471 through OAI.Analysis.LaughlinFock.Certificate20Data.
+Replayed 283/1471 through OAI.Analysis.LaughlinFock.Certificate20.
+Replayed 285/1471 through OAI.Analysis.LaughlinFock.Certificate21Data.
+Replayed 286/1471 through OAI.Analysis.LaughlinFock.Certificate21.
+Replayed 288/1471 through OAI.Analysis.LaughlinFock.Certificate22Data.
+Replayed 289/1471 through OAI.Analysis.LaughlinFock.Certificate22.
+Replayed 291/1471 through OAI.Analysis.LaughlinFock.Certificate23Data.
+Replayed 292/1471 through OAI.Analysis.LaughlinFock.Certificate23.
+Replayed 400/1471 through Laughlin.Components.
+Replayed 600/1471 through Laughlin.AxisComplete.
+Replayed 800/1471 through Laughlin.LocalStars.
+Replayed 1000/1471 through Laughlin.PlaneDescent.
+Replayed 1200/1471 through Laughlin.LowerEnergy.
+Replayed 1400/1471 through Laughlin.DualFamily.
+Matched the types and values of all 80919 declarations with the build.
+The only axioms in the final kernel environment are [Quot.sound, propext, Classical.choice].
+Verified OAI.LaughlinFock.thm_fock
+Verified OAI.FockCheck.LaughlinFock.thm_fock
+Verified Laughlin.Occupied.Link.hamiltonian_eq
+Verified Laughlin.Occupied.Source.verified
+Verified Laughlin.Statistics.recorded
+Verified Laughlin.Statistics.recorded_limit
+Verified Laughlin.Statistics.realized_exchange
+Verified Laughlin.Fock.pinned_eq
+Verified Laughlin.Fock.records_iff
+Verified Laughlin.Fock.conservation
+Verified Laughlin.Fock.evaluate_eq
+Verified Laughlin.Fock.waveRecords_iff
+Verified Laughlin.Fock.estimate
+Verified Laughlin.Fock.exchange
+Verified Laughlin.Fock.exchange_limit
+Verified Laughlin.Fock.unit_exchange
+Kernel replay passed.

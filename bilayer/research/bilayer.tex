@@ -1,0 +1,2050 @@
+% Standalone LaTeX source. Run pdflatex twice with figures/ beside this file.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[sc]{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{microtype}
+\usepackage[letterpaper,textwidth=6.14in,textheight=9.01in,
+            top=1.035in,headheight=14pt,headsep=17pt,footskip=24pt]{geometry}
+\usepackage{graphicx,booktabs,fancyhdr}
+\usepackage{cite}
+\usepackage[hidelinks,bookmarksnumbered,pdfauthor={},bookmarksopen,bookmarksopenlevel=1,
+ pdftitle={One layer-exchange bit unlocks a Bell pair at every finite temperature},
+ pdfsubject={Spin entanglement in the Fermi-Hubbard bilayer and quantum magnets},
+ pdfkeywords={Hubbard model, symmetry, entanglement distillation, thermal states}]{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\pdfminorversion=7
+\newcommand{\leaf}{\par\clearpage}
+\newcommand{\headtext}{Thermal entanglement}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape\headtext}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{.32pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}%
+  {-2.3ex plus -.3ex minus -.3ex}{1.25ex}{\normalfont\Large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}%
+  {-2.05ex plus -.3ex minus -.3ex}{.73ex}{\normalfont\large\bfseries}}
+\renewcommand{\@seccntformat}[1]{\csname the#1\endcsname\hspace{.68em}}
+\makeatother
+\newcommand{\lead}[1]{\par\addvspace{6pt}\noindent\textbf{#1.}\hspace{.45em}\ignorespaces}
+\newcommand{\fig}[4][1]{\par\addvspace{9pt}%
+  \noindent\begin{minipage}{\linewidth}
+    \centering\includegraphics[width=#1\linewidth]{figures/#2.pdf}
+    \par\vspace{3pt}\refstepcounter{figure}\label{fig:#2}
+    \begingroup\linespread{1.04}\small\raggedright
+    \textbf{Figure \thefigure.\enspace #3.} #4\par\endgroup
+  \end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabl}[2]{\par\addvspace{7pt}\noindent\begin{minipage}{\linewidth}%
+   \small\centering\renewcommand{\arraystretch}{1.13}#1\par\vspace{5pt}%
+   \refstepcounter{table}\raggedright\textbf{Table \thetable.}\enspace#2\par
+   \end{minipage}\par\addvspace{8pt}}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{3.6pt plus .35pt}
+\setlength{\emergencystretch}{1.2em}
+\setlength{\abovedisplayskip}{8pt plus 1pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 1pt minus 2pt}
+\setlength{\abovedisplayshortskip}{3pt plus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 1pt minus 1pt}
+\linespread{1.106}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\id}{\mathbb I}
+\newcommand{\ket}[1]{\lvert#1\rangle}
+\newcommand{\bra}[1]{\langle#1\rvert}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Exp}{\mathbb E}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\ED}{E_{\rm D}}
+\newcommand{\Fc}{F_{\rm count}}
+\newcommand{\Isc}{I_{\rm count}}
+\newcommand{\kb}{k_{\rm B}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ud}{\uparrow}
+\newcommand{\dn}{\downarrow}
+\newcommand{\wt}{\widetilde}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv\kern.19em #1}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\hbin}{h_2}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\bnd}{\mathcal B}
+\newcommand{\cut}{\mathcal C}
+\newcommand{\rref}[1]{\S\ref{#1}}
+\begin{document}
+\thispagestyle{empty}
+\pdfbookmark[0]{One layer-exchange bit unlocks a Bell pair}{main}
+\begingroup\centering
+{\fontsize{21.9}{26}\selectfont\bfseries
+One layer-exchange bit unlocks a Bell pair\\
+at every finite temperature\par}
+\endgroup
+\vspace{9pt}
+\noindent\textsc{Abstract.}\enspace
+Take a thermal Fermi--Hubbard bilayer and specify its sign under exchange
+of the two layers. At every fixed positive temperature and nonzero interaction,
+with each spin density bounded away from zero and full filling, one can extract a Bell pair between the two spin species from a single sample,
+with error exponentially small in the number of rungs. At sufficiently high
+temperature the ordinary equilibrium mixture of both signs is separable.
+A noisy record then
+yields one ebit per bit of retained information, up to an exponentially small
+error. We obtain the optimal high-temperature crossover, calculate it for
+chains of up to 1,024 sites per layer, and propose a Bell test.
+We bound the counting signal using 10,944 published microscope images.
+For quantum magnets at high temperature, fixing the total spin along one axis
+allows us to distill half the base-two logarithm of the number of exchange
+bonds across a cut, up to a bounded error.
+
+\fig{signal}{How to tell which way the layers are facing}{%
+\textbf{a}\enspace Two particles of opposite spin can occupy opposite layers
+or the same layer. Exchanging the layers for just one spin reverses their
+vote. \textbf{b}\enspace The distributions of the total vote in the two orientations
+are mirror images. Their overlap limits discrimination by counting.
+The curves illustrate the Gaussian limit derived below.}
+
+\noindent
+Imagine that someone has interchanged the two layers for all the up spins,
+leaving the down spins alone. Could we tell? In a repulsive gas, up and down
+spins tend to avoid the same site. The interchange would put more of them
+together. At high temperature the change on any given rung is small, but we
+can look at many rungs at once.
+
+Now let two qubits control the interchanges, one for each spin species.
+The gas can reveal whether the qubits \emph{disagree}. If the gas has a
+definite sign under simultaneous exchange, it cannot reveal which of the
+two qubits was flipped. This is just the information needed to leave them
+in a Bell pair.
+
+The difficult step is to show that the gas always gives a reliable answer.
+Hopping makes the vote a quantum observable that need not commute with the
+energy. Near a phase transition, even distant observations may be correlated.
+The proof below accommodates both effects.
+\leaf
+
+\section{A single bit for the whole sample}\label{model}
+The layers $A,B$ are copies of a graph with $M$ vertices. The two sites at
+vertex $i$ form a rung. Write $c_{i\ell\sigma}$ for a fermion annihilation
+operator, $n_{i\ell\sigma}=c^\dagger_{i\ell\sigma}c_{i\ell\sigma}$ and
+$\sigma=\ud,\dn$. The Hamiltonian is
+\begin{align}
+ H&=K+U\sum_{i,\ell}n_{i\ell\ud}n_{i\ell\dn}, \nonumber\\
+ K&=-t\sum_{\langle ij\rangle,\ell,\sigma}
+ (c^\dagger_{i\ell\sigma}c_{j\ell\sigma}+{\rm h.c.})
+ -t_\perp\sum_{i,\sigma}
+ (c^\dagger_{iA\sigma}c_{iB\sigma}+{\rm h.c.}).
+ \label{hub}
+\end{align}
+The maximum degree is bounded as $M$ grows. Either hopping can vanish.
+We take fixed $U\ne0$ of either sign and write $\beta=1/(\kb T)$.
+
+Alice receives \emph{both layers of up spins}. Bob receives both layers of
+down spins. Their local operations may use qubits and must preserve the
+number of each spin. Classical messages are allowed. There is no shared
+entangled ancilla. With the up modes ordered first, their even operations
+act on separate factors of the Fock space.
+
+Let $W_\sigma$ exchange $A,B$ for spin $\sigma$. It fixes the vacuum and
+interchanges the corresponding creation operators. In particular, two
+fermions of the same spin on a rung contribute a minus sign. Equivalently,
+$W_\sigma=(-1)^{N_{-,\sigma}}$, where $N_{-,\sigma}$ counts fermions in the
+antisymmetric orbitals $(A-B)/\sqrt2$. Define
+\[
+ S=W_{\ud}W_{\dn},\qquad P_s=(\id+sS)/2,\qquad s=\pm1.
+\]
+The Hamiltonian commutes with $S$. From the ordinary Gibbs state $\tau$
+we obtain the equilibrium state of sign $s$,
+\begin{equation}
+ \tau=\frac{\ee^{-\beta H}}{\tr\ee^{-\beta H}},\qquad
+ p_s=\tr P_s\tau,\qquad \rho_s=P_s\tau P_s/p_s .\label{sector}
+\end{equation}
+The trace fixes $N_\sigma/(2M)$ in $[\eta,1-\eta]$ for some $\eta>0$.
+We also allow a grand canonical trace with fixed chemical potentials,
+adding $-\sum_\sigma\mu_\sigma N_\sigma$ to $H$.
+
+\lead{Main result}
+For either known sign and every fixed $0<T<\infty$, one preparation of
+$\rho_s$ gives two qubits with Bell fidelity $F\ge1-\exp(-cM)$ for all
+sufficiently large $M$. The constant $c>0$ can depend on the temperature
+and the couplings. The protocol always returns a pair.
+
+The sign can be fixed at preparation or supplied by a joint measurement
+that preserves coherence inside each sector. Measuring $W_{\ud}$ and
+$W_{\dn}$ separately and multiplying the results reveals extra information.
+It destroys the coherence the protocol uses.
+
+\lead{Earlier work}
+Kim, Lavasani and Vijay~\cite{kim} recovered a GHZ state by decoding a
+growing boundary in a symmetry-projected classical Ising model. Their
+repetition code is a close precedent. Garratt and McGinley~\cite{garratt}
+connected fixed charges to correlations hidden from the environment.
+Negari, Lessa and Sahu~\cite{negari}
+established persistence of negativity for broad classes of finite systems
+and raised the question of its size in the thermodynamic limit. Debecker et al.~\cite{bath} related negativity in Ising steady states to
+distinguishing a distribution from its partial flip. Here we quantify the
+distillable yield for mobile fermions. The spin cut
+crosses every rung.
+\leaf
+
+\section{Turning a count into a Bell pair}\label{readout}
+Write $z_{i\sigma}=n_{iA\sigma}-n_{iB\sigma}$ and define the signed count
+\begin{equation}
+ b=-\sgn(U)\sum_i z_{i\ud}z_{i\dn}.\label{score}
+\end{equation}
+It is positive when the majority of informative rungs favour the orientation
+expected from the interaction. The examples in Fig.~\ref{fig:signal} give
+the rule for $U>0$. Attraction reverses every vote.
+
+Alice and Bob each initialize a qubit in $\ket{+}=(\ket0+\ket1)/\sqrt2$.
+They exchange their own layers if their qubit is $1$, then measure all
+occupations in the original layer basis. Alice sends her results to Bob.
+He flips his qubit for a negative count and uses a fair coin on a tie.
+
+\fig{decoder}{Extraction from one sample}{%
+Each swap is controlled coherently by the adjacent qubit. In the symmetric
+and antisymmetric basis this gate is a phase $\pi$ for every antisymmetric
+fermion when the control is $1$. Counting is destructive. Only the two
+output qubits have to survive. The last $Z$ gate fixes the known sign.}
+
+\noindent
+To see why it works, put $W=W_{\ud}$. For an input $\ket\psi$ in the sector, the controls give
+\begin{equation}
+ \frac{1}{\sqrt2}\bigl(\ket{\Phi_s}\ket\psi+
+             \ket{\Psi_s} W\ket\psi\bigr),\qquad
+ \ket{\Phi_s}=\frac{\ket{00}+s\ket{11}}{\sqrt2},\quad
+ \ket{\Psi_s}=(\id\otimes X)\ket{\Phi_s}.                 \label{super}
+\end{equation}
+Indeed $W_{\dn}\ket\psi=sW\ket\psi$. The two alternatives have equal
+weight, and $WbW=-b$. The probability of choosing the right alternative
+is exactly the fidelity with $\Phi_s$ before the last phase correction.
+Linearity gives, for any mixed state in the sector,
+\begin{equation}
+ \boxed{\displaystyle\Fc=\Prb_{\rho_s}(b>0)
+                     +\tfrac12\Prb_{\rho_s}(b=0).}             \label{count}
+\end{equation}
+Here fidelity means the overlap with the target projector. The probabilities
+on the right can be estimated on separate samples by direct imaging, provided
+the sector is assured. Images alone cannot certify the coherence.
+
+When the source samples both signs with weights $p_s$, retains $s$ and
+applies the correction, the mean fidelity is given by \eqref{count}
+with $\tau$ in place of $\rho_s$. This follows from $\sum_s p_s\rho_s=\tau$.
+We will use this identity to calculate the signal in long chains.
+\leaf
+
+\section{Why the count has the right sign}\label{why}
+The interaction has a part that is blind to the relative orientation of the
+layers. Put $m_{i\sigma}=n_{iA\sigma}+n_{iB\sigma}$. Then
+\begin{equation}
+ H=\bar H-V,\qquad \bar H=K+D,\qquad
+ D=\frac U2\sum_i m_{i\ud}m_{i\dn},\qquad V=\frac{|U|}{2}b. \label{split}
+\end{equation}
+Include any chemical potentials in $D$. The exchange $W$ leaves $\bar H$
+unchanged and reverses $V$. In particular the energy change if Alice alone
+exchanges her layers is $2V$. The sign of the mean follows immediately.
+In natural logarithms the relative entropy is
+\[
+ D_{\rm rel}(\rho_s\Vert W\rho_sW)=2\beta\langle V\rangle_{\rho_s}\ge0.
+\]
+An extensive positive mean would still allow a substantial probability of
+the wrong sign. Two additional facts rule this out.
+
+\lead{The free energy responds on every rung}
+Within the fixed sector write $Z(L)=\tr\ee^{-\beta L}$ and
+$f(t')=\ln Z(\bar H-t'V)$. This is an even convex function.
+Its curvature measures a thermal fluctuation of $V$. We show that
+$f''(t')\ge c_0\beta^2 M$ for $|t'|\le1$.
+The local reason is that exchanging the up layers on a single rung
+changes $V$ whenever there is one fermion of each spin there. Such rungs
+retain positive probability. The challenge is to add the responses on
+different rungs without assuming independence. The construction in
+\rref{curvature} uses local swaps evolved for short real times to do so.
+
+\lead{A free-energy difference controls a measurement}
+If $K=0$, the expectation of $\ee^{-\beta V}$ is exactly
+$Z(\bar H)/Z(H)$. Hopping spoils this identity. For a shorter imaginary
+time $0<u<\beta$, locality gives the substitute
+\begin{equation}
+ \langle\ee^{-uV}\rangle_{\rho_s}\le
+ \ee^{C M u^2}\left(\frac{Z(\bar H)}{Z(H)}\right)^{u/\beta}.
+ \label{mainmoment}
+\end{equation}
+Here is the key calculation. Split off $\ee^{-uH}$ from the Gibbs weight.
+Hölder's trace inequality leaves the Schatten $\beta/u$ norm of
+$\ee^{-uV}\ee^{-uH}$. Now factor this product as
+\[
+ \bigl(\ee^{-uV}\ee^{-uH}\ee^{u(H+V)}\bigr)\,\ee^{-u\bar H}.
+\]
+The bracket starts at the identity with zero first derivative. Bounding
+its logarithmic derivative by local commutators gives the factor
+$\exp(CMu^2)$ in \eqref{mainmoment}, as detailed in \rref{moments}.
+
+The first cost is quadratic in $u$. The gain in the logarithm is at
+least $c_0 M\beta u/2$, linear in $u$. Choosing a small enough fixed $u$
+therefore makes $\Prb(b\le0)$ exponentially small. The argument works at
+each finite $\beta$, even in a system with long-range order.
+
+At $\beta=0$ the Gibbs state in the sector is diagonal in a product basis
+of symmetric and antisymmetric orbitals. It is separable. The infinite
+temperature limit and the large sample limit do not commute.
+\leaf
+
+\section{How much is the record worth?}\label{info}
+One pair from one sample and a rate in repeated experiments are different
+quantities. Write $\ED$ for the number of ideal Bell pairs per preparation
+that can be distilled from many independent copies by local operations
+and classical communication (LOCC), with vanishing error. One such pair
+is one ebit. Rates and information are in bits. We use $\ln$ for natural
+logarithms.
+
+\lead{One known sign}
+At every fixed temperature the circuit and Bell-state hashing
+\cite{bennett,devetak} give $\ED(\rho_s)\ge 1-O(\ee^{-cM})$.
+At sufficiently high temperature we also have $\ED(\rho_s)\le1$.
+Indeed, in a product decomposition of the ordinary state, $P_s$ takes
+each product vector to a sum of at most two products. Even after
+conditioning on a very unlikely sign, this ensemble costs at most one
+ebit per copy to prepare.
+
+\lead{A noisy record}
+Suppose a source samples the signs with their equilibrium weights and
+reports $Y$ to both parties through a classical channel $P(y\mid s)$.
+It supplies no other information about the microscopic state. At every
+sufficiently high \emph{fixed} temperature,
+\begin{equation}
+ I(S;Y)-O(\ee^{-cM})\ \le\ \ED(\text{sample with record})\
+ \le\ I(S;Y).                                                \label{noisy}
+\end{equation}
+The constants can be chosen independently of the channel. For example,
+if the recorded sign is independently wrong with probability $r$, the rate
+tends to $1-\hbin(r)$, with $\hbin$ the binary entropy. For a five percent
+error this is $0.714$ ebits per sample.
+
+The upper bound comes from a sharp distinction between the ensembles.
+At high enough temperature, uniformly in size, $\tau$ is separable across
+spins (\rref{sep}). Replacing the record by an independent draw then gives
+a separable comparison state. The relative entropy of the true state
+with respect to this comparison is $I(S;Y)$, since the two sectors are orthogonal. This bounds
+the distillation rate~\cite{vedral}.
+
+For the lower bound, stop the circuit before the final $Z$. Random bilateral
+Pauli operations remove coherences between Bell states. The resulting
+Bell label has two parts, the phase $s$ and an orientation error of probability
+$\eps=1-\Fc$, averaged over the signs. Its conditional entropy given $Y$
+is at most $\HH(S\mid Y)+\hbin(\eps)$. The hashing protocol
+\cite{bennett,devetak} yields at least one minus this entropy. Since
+$\HH(S)\le1$, this proves \eqref{noisy}. Taking $Y$ constant also shows
+that $\HH(S)$ tends exponentially to one.
+
+For a laboratory, a wrong global label and a collection of faulty local
+readings have different consequences. If $k$ independent readouts enter a
+parity and each fails with probability $r_0$, its visibility is
+$1-2r=(1-2r_0)^k$. At fixed $0<r_0<1/2$ this erases the advantage as $k$
+grows. Error correction or a collective measurement may be essential.
+
+\lead{The resource at the source}
+A fixed sign can be prepared by equilibration within a sector
+(\rref{preparation}). Alternatively, a joint parity measurement can
+produce the record. The latter is an entangling operation across the spin
+cut. Equation~\eqref{noisy} counts what can be recovered \emph{after}
+preparation. It assigns no free joint measurement to the two laboratories.
+\leaf
+
+\section{How large must the sample be?}\label{scale}
+At half filling the answer is set, to leading order at high temperature, by
+\begin{equation}
+                   x=\frac{|U|\sqrt M}{4\kb T}.                \label{x}
+\end{equation}
+For the same fidelity, doubling the temperature costs four times as many rungs.
+The leading coefficient is independent of the hopping.
+
+\lead{First consider particles that cannot move}
+In the grand canonical ensemble at $\mu_\sigma=U/2$, the probability that
+a site is singly occupied is $w=(1+\ee^{-\beta U/2})^{-1}$.
+For $U>0$ a rung votes $+1$ with probability $w^2/2$ and $-1$ with
+probability $(1-w)^2/2$. Only opposite singles and a doubly occupied site
+paired with an empty site vote. For the ordinary ensemble the votes are
+independent. Their mean is $\beta U/8+O((\beta U)^3)$ and their variance
+tends to $1/4$. The mean of the sum in units of its standard deviation
+is therefore asymptotic to $x$.
+
+\lead{Optimal performance with hopping}
+Let $F_\star$ be the supremum of the Bell overlap over deterministic LOCC
+channels on one sample with known $s$. For fixed spin densities
+$N_\sigma/(2M)\to\nu_\sigma\in(0,1)$ replace \eqref{x} by
+\[
+ v=4\nu_{\ud}(1-\nu_{\ud})\nu_{\dn}(1-\nu_{\dn}),\qquad
+ x=\tfrac12\beta |U|\sqrt{Mv}.
+\]
+At fixed chemical potentials take $\nu_\sigma=1/2$ in this formula.
+As $M\to\infty$ and $\beta\to0$ with $x$ bounded, for either sign,
+\begin{align}
+ F_\star&=\Fc+o(1)=\Phi(x)+o(1), \nonumber\\
+ \ED(\rho_s)&=\mathcal I(x)+o(1),\qquad
+ \mathcal I(x)=I(J\,;\,xJ+Z).                                 \label{limit}
+\end{align}
+Here $J$ is a fair sign, $Z$ an independent standard Gaussian and
+$\Phi$ its cumulative distribution function. If $x\to\infty$ while
+$\beta\to0$, then $-\ln(1-F_\star)\sim-\ln(1-\Fc)\sim x^2/2$.
+
+These are two answers to the same discrimination problem. Guessing $J$
+gives the single-pair fidelity. Keeping the confidence of that guess gives
+the rate. In particular, the rate uses more of the image than the winning
+orientation. The proof of optimality in \rref{crossover} allows every
+coherent operation within each spin species.
+
+In the Gaussian experiment, a measured value $y$ gives posterior
+probability $(1+\ee^{-2xy})^{-1}$ for $J=1$. In particular,
+\[
+ \mathcal I(x)=1-\Exp_Z\,\hbin\big((1+\ee^{-2x(x+Z)})^{-1}\big).
+\]
+At $x=2$ the limiting fidelity is $97.725\%$. A target of $99\%$ requires
+$x\simeq2.326$, or about $86.6(\kb T/|U|)^2$ rungs at half filling.
+The finite-size corrections can be appreciable, as the next example shows.
+\leaf
+
+\section{Two chains with mobile fermions}\label{chains}
+To see how quickly the limiting curves become useful, take two identical
+open chains, $U=4t$, $t_\perp=0$, $\mu_\sigma=U/2$. The particles hop
+within each chain. Keep both sign outcomes with their equilibrium weights,
+correct the phase, and pool the records. The curves below have no fitted
+parameters.
+
+\fig{scaling}{A thermal crossover in two Hubbard chains}{%
+\textbf{a}\enspace Fidelity from the signed count.
+\textbf{b}\enspace Rate obtained by saving its magnitude as well.
+Symbols denote numerical calculations. The solid curves are the limits
+\eqref{limit}. The horizontal coordinate is $x=\beta |U|\sqrt M/4$.
+The visible separation for four rungs illustrates the cost of using an
+asymptotic estimate in a small sample.}
+
+\noindent
+If $P(b)$ is the pooled histogram from direct images and
+$P^-(b)=P(-b)$, the rate plotted is
+\begin{equation}
+ \Isc=\HH\big((P+P^-)/2\big)-\HH(P).                           \label{isc}
+\end{equation}
+It is the information about the relative swap in the observed count.
+One attains it by hashing after sorting the Bell pairs according to $|b|$.
+It gives a lower bound on the distillable entanglement at finite size.
+
+\tabl{\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+Rungs $M$ & $\kb T/t$ & $\Fc$ & $\Isc$ (ebits) & Truncation bound\\
+\midrule
+4    & 1  & 0.85727 & 0.61176 & exact\\
+64   & 4  & 0.97037 & 0.89037 & $3.3\times10^{-7}$\\
+256  & 8  & 0.97559 & 0.90732 & $6.4\times10^{-11}$\\
+1,024& 16 & 0.97684 & 0.91146 & $1.5\times10^{-14}$\\
+\bottomrule
+\end{tabular*}}{Fixed $x=2$. The limiting rate is $0.91282$ ebits.
+The last column bounds the error in the histogram in total variation
+from truncating an expansion in connected intervals. It excludes
+floating-point error. See \rref{numerics} for the derivation and checks.}
+\leaf
+
+\section{A Bell test on just one rung}\label{belltest}
+There is a less demanding test of the physics. It trades the high fidelity of
+the collective protocol for a readout with only one active rung. Choose a
+rung and measure every other orbital in the symmetric and antisymmetric
+basis for each spin. These measurements give the sign $s_{\rm rest}$ of
+the spectators. They also give the particle counts left on the chosen rung
+if the totals are known. Otherwise the parties first measure their own
+totals without resolving the individual modes.
+
+Keep the rung if it has one up and one down fermion. This decision is made
+before choosing the Bell settings. Each party then has a qubit whose two
+states are the layers. Here $X$ swaps them and $Z$ reads the imbalance.
+The product $X\otimes X$ has eigenvalue $s\,s_{\rm rest}$. Correct a
+negative sign with $Z$ on one side. Denote by $p$ the probability of keeping
+the rung and set
+\[
+ g=\langle z_{i\ud}z_{i\dn}\rangle .
+\]
+One can also choose a random rung and average $p,g$ over the choices.
+The failed trials contribute zero to $g$. On the retained ensemble we
+therefore have $\langle XX\rangle=1$ and $\langle ZZ\rangle=g/p$.
+
+Let Alice measure $X$ or $Z$ and Bob measure
+$(X\pm a Z)/\sqrt{1+a^2}$, with $a=g/p$. The Clauser--Horne--Shimony--Holt
+(CHSH) combination~\cite{chsh} has classical bound 2. If both parties give
+the answer $+1$ on failed trials, we obtain
+\begin{equation}
+ {\cal S}_{\rm kept}=2\sqrt{1+(g/p)^2},\qquad
+ {\cal S}_{\rm all}=2(1-p)+2\sqrt{p^2+g^2}.                  \label{chsh}
+\end{equation}
+Any nonzero $g$ suffices. For a uniformly chosen rung, $\beta\langle V\rangle=f'(1)\ge c_0\beta^2 M$
+ensures that $|g|$ stays positive at every fixed finite temperature.
+
+\tabl{\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule
+$\kb T/t$ & $s$ & $p$ & $g$ & $\mathcal S_{\rm kept}$ &
+$\mathcal S_{\rm all}$ & $\Fc$ \\
+\midrule
+4 & $+$ & .393 & $-.286$ & 2.472 & 2.186 & .803\\
+4 & $-$ & .407 & $-.296$ & 2.472 & 2.192 & .814\\
+2 & $+$ & .484 & $-.434$ & 2.688 & 2.333 & .890\\
+2 & $-$ & .528 & $-.476$ & 2.693 & 2.366 & .926\\
+\bottomrule
+\end{tabular*}}{Direct numerical diagonalization of two four-site squares
+with tunnelling between corresponding corners. Each edge is included once.
+Here $t_\perp=t$, $U=8t$ and $N_{\ud}=N_{\dn}=4$. The last column gives
+the separate collective protocol for comparison.}
+
+\lead{A check on the phase}
+If the inferred sign of the rung is independently wrong with probability
+$r$, the measured correlation $\langle XX\rangle$ falls to $1-2r$.
+For general $a$ the all-trial value becomes
+\begin{equation}
+ \mathcal S_{\rm all}(a)=2(1-p)+
+  2\frac{(1-2r)p+a g}{\sqrt{1+a^2}}.                         \label{noisybell}
+\end{equation}
+This provides a useful control. Randomizing the phase record removes
+the violation from these settings while leaving the site counts unchanged.
+A test of nonlocality would also require independent choices and suitable
+separation of the two spin arms.
+\leaf
+
+\section{An experimental scale from spin measurements}\label{forecast}
+Gall and colleagues~\cite{gall,gallData} measured local magnetic moments
+in a bilayer Fermi gas. Their data suggest a test using two independently
+prepared copies of the \emph{whole} sample. The copies now play the roles
+of $A,B$. The tunnelling ratio in Fig.~\ref{fig:forecast} is internal to
+each copy. The proposed test adds a coherent measurement of the sign
+under exchange of the copies and uses both outcomes.
+
+\fig{forecast}{What the published data constrain}{%
+\textbf{a}\enspace Single occupancy $w=4C_{00}$ from the eight reported
+local moments in the data for Fig.~2b of Ref.~\cite{gall}.
+\textbf{b}\enspace Corresponding lower bounds for the proposed two-copy
+experiment under ideal readout. Bars propagate one reported standard error
+in $C_{00}$ through the formula. The original experiment measured neither
+the sign nor a Bell correlation.}
+
+\noindent
+Choose a matched site using the same spatial weights as the data. A random
+spin inversion, chosen independently in each sample, balances its two
+single-occupancy probabilities without changing their sum $w_i$.
+Write $h_i,d_i$ for its empty and double probabilities. Independence
+of the copies gives
+\[
+ a_i=\Prb(\text{opposite singles})=w_i^2/2,\qquad
+ c_i=\Prb(\text{double and empty})=2d_ih_i\le (1-w_i)^2/2 .
+\]
+These events survive the single-rung test and exhaust its successes.
+Summing both sign outcomes preserves their probabilities.
+Thus $p=\overline{a_i+c_i}\le1/2$, $p\ge w^2/2$ and
+$-g=\overline{a_i-c_i}\ge w-1/2$, where $w=\overline{w_i}$. For $w>1/2$,
+even the fixed choice $a=-(2w-1)$ for Bob gives
+\begin{equation}
+               {\cal S}_{\rm all}\ge 1+\sqrt{1+(2w-1)^2}.        \label{floor}
+\end{equation}
+At $t_\perp/t=0.217$, $C_{00}=0.191\pm0.001$ gives $w=0.764\pm0.004$.
+At the central value the predicted bound is $2.131$. No independence
+of sites within a sample was used. The bars exclude apparatus errors
+in the proposed extra operations.
+
+With only the errors in \eqref{noisybell}, one can use
+$a=-(2w-1)/(1-2r)$ for $r<1/2$. The lower bound becomes
+$1+\sqrt{(1-2r)^2+(2w-1)^2}$. At $w=0.764$ it exceeds 2 for
+$0\le r<0.0753$.
+\leaf
+
+\section{What 10,944 microscope images tell us}\label{shots}
+We can test the collective vote even when the two spins were imaged
+on separate runs. Chiu and colleagues~\cite{chiu,chiuData}
+recorded individual realizations of a repulsive gas on a square lattice.
+We used all 80 sites in the recorded disk at nominal zero doping. The two
+layers in this test are independent realizations of the same gas.
+
+Take two images of the up spin. Let $D$ count the sites at which they
+disagree. Separately, take two images of single occupancy. Let $R$ be
+the total number of empty or doubly occupied sites in those two images,
+counting two for a site defective in both.
+
+\fig{snapshots}{The two counts separate in both samples}{%
+\textbf{a}\enspace First two shots of each type in the colder data.
+A filled dot marks a detection. The two rows are separate experiments.
+\textbf{b}\enspace Histograms over all unordered pairs of distinct shots
+within each setting, with $R$ shaded and $D$ outlined. The dashed lines
+separate counts up to $r$ from larger counts. Data from Ref.~\cite{chiuData}.}
+
+\noindent
+Imagine for a moment that both readings were available on the same pair.
+Then $b\ge D-R$. Two singles vote $+1$ if their spins disagree and zero otherwise. One defect can erase a vote and two can reverse it.
+Thus for any integer $r$,
+\begin{equation}
+        \Prb(b>0)\ \ge\ 1-\Prb(D\le r)-\Prb(R>r).             \label{splitshots}
+\end{equation}
+Only the two marginal distributions are needed on the right.
+
+For the colder file at $r=27$ the empirical right side is
+$1-0.0112-0.0066=0.9822$. Assuming ideal imaging and independent draws
+from the same preparation, a $95\%$ lower confidence limit on
+$\Prb(b>0)$ is $0.953$. Down-spin images give $0.952$ rounded down.
+With both exchange signs retained and corrected, this would also bound the fidelity from below.
+
+For the warmer file at $r=30$ we obtain $0.9030$, but adjacent singles
+counts in file order are correlated. The two halves give $0.821$ and
+$0.968$. We treat this result as descriptive. Section~\ref{shotmethods}
+examines sampling and readout errors. Neither experiment measured the
+coherent exchange sign.
+\leaf
+
+
+\section{Testing the source with two imaging settings}\label{twotests}
+The most direct check of a preparation uses two kinds of images, taken
+on separate runs. It works even if the state is out of equilibrium and the
+reported sign $\ell=\pm1$ is unreliable. In the first setting, mix the layers
+and count all antisymmetric modes to determine $S$ destructively. In the
+second, take an ordinary occupation image. Estimate
+\[
+        u=\Exp[\ell S],\qquad v_{\rm c}=\Exp[\sgn b],
+                  \qquad \sgn0=0 .
+\]
+The expectations include the classical record. No independence between a
+sign error and the occupations is required.
+
+For an ideal decoder using $\ell$ for the final correction, the output has
+$\langle XX\rangle=u$ and $\langle ZZ\rangle=v_{\rm c}$. Indeed, pulling
+$XX$ back through the controlled swaps gives $XX\otimes S$, and the
+count correction commutes with $XX$. In a fixed computational branch
+of the controls the vote changes sign exactly when the two control
+bits differ. This gives the $ZZ$ identity after correction. The commuting
+operators $XX,ZZ$ have a unique joint positive eigenstate, $\Phi_+$.
+The union bound and the two-axis Bell test therefore give
+\begin{equation}
+ F\ge \tfrac12(u+v_{\rm c}),\qquad
+ \mathcal S_{\rm two\ axes}=2\sqrt{u^2+v_{\rm c}^2}.           \label{witness}
+\end{equation}
+
+\fig{witness}{What can be certified before building the decoder}{%
+\textbf{a}\enspace For nonnegative contrasts, the region above the
+dashed line certifies entanglement. Above the solid arc, the predicted
+output violates CHSH. Here $v=v_{\rm c}$.
+\textbf{b}\enspace In the Gaussian limit with only sign errors,
+$u=1-2r$ and $v_{\rm c}=2\Phi(x)-1$. The respective guarantees hold
+below the curves.}
+
+\noindent
+For example, $u=0.90$ and $v_{\rm c}=0.94$ (the dot) would imply
+$F\ge0.92$ and a predicted CHSH value of $2.60$. These are illustrative
+inputs. The same two means give a rate of at least
+$1-\hbin((1-u)/2)-\hbin((1-v_{\rm c})/2)$ by Bell twirling and hashing.
+For the dot this is $0.519$ ebits per sample.
+
+These inferences assume calibrated measurements on repeated preparations.
+Observing a Bell violation requires actually implementing the decoder
+and the Bell settings.
+\leaf
+
+
+\section{Preparing the sign}\label{preparation}
+The strongest experimental requirement is to know the sign without
+learning how the two spins contribute to it. We describe two ways of
+meeting it in principle.
+
+\lead{Measure just the product}
+A source qubit prepared in $\ket+$ controls $W_{\ud}$ and then $W_{\dn}$.
+Measuring the qubit in the $X$ basis gives precisely the two Kraus operators
+$P_s$. This circuit uses the \emph{same} qubit for both controls, unlike
+Fig.~\ref{fig:decoder}. It illustrates why destructive counting of
+antisymmetric orbitals throughout the gas is insufficient. Ancilla parity
+measurements have been demonstrated on small atomic registers
+\cite{clock}. Scaling the coherent operation to these modes remains an
+experimental challenge.
+
+\lead{Start with the sign and keep it}
+There is also a route that begins with a product across spins. Fill a
+definite pattern of symmetric and antisymmetric orbitals of the desired
+sign and particle numbers. Bring the interacting gas to equilibrium with a
+bath that conserves the sign. Here is an explicit finite-system model in
+which that prescription works.
+
+Assume a connected graph. Couple the bath to the occupation of each
+symmetric or antisymmetric orbital and to Hermitian hops along edges
+within each of the four orbital species. Use a Davies generator
+\cite{davies} with the energy components of these couplings as jumps,
+strictly positive rates at every Bohr frequency, detailed balance at
+$\beta$, and Hamiltonian part $H$. All couplings preserve $s,N_{\ud},N_{\dn}$.
+Explicitly, a coupling $A$ gives jumps
+\[
+ L_{A,\omega}=\sqrt{\gamma_A(\omega)}
+ \sum_{E'-E=\omega}\Pi_E A\Pi_{E'},\qquad
+ \gamma_A(-\omega)=\ee^{-\beta\omega}\gamma_A(\omega),
+\]
+with $\Pi_E$ the spectral projectors of $H$. The microscopic couplings
+are local. Their energy components can extend throughout the sample.
+
+Detailed balance makes $\rho_s$ stationary. To see uniqueness and
+convergence, let $O$ be an eigenoperator of the Heisenberg generator
+$\mathcal L$ with purely imaginary eigenvalue. In the faithful stationary
+state the expectation of
+\[
+ \mathcal L(O^\dagger O)-\mathcal L(O^\dagger)O-O^\dagger\mathcal L(O)
+       =\sum_j [L_j,O]^\dagger[L_j,O]
+\]
+vanishes, where $L_j$ include the square roots of the rates. Thus $O$
+commutes with the jumps and their adjoints, hence with the original
+couplings. It is diagonal and depends only on the four species counts.
+The diagonal of $[H,O]$ vanishes, so the eigenvalue is zero.
+
+The two antisymmetric counts range over integer intervals
+$[\max(0,N_\sigma-M),\min(M,N_\sigma)]$. The $U$ term connects any allowed
+step $(\pm1,\pm1)$ between these counts by flipping the orbitals of one
+particle of each spin on the same rung. Hops can arrange the requisite
+occupations. Each interval has at least two points, so walks of the same
+parity can be synchronized by backtracking. The only components are the two
+signs. Hence $O$ is scalar in each sector. A finite-dimensional bounded
+semigroup has no nontrivial Jordan blocks on the imaginary axis. This proves
+convergence, with no bound on its time scale.
+\leaf
+
+\section{A conserved number gives a growing yield}\label{magnet}
+The bilayer uses a choice between two orientations. A magnet with a
+conserved component of spin admits a continuous angle. The finer the
+angle one can resolve, the more entanglement one can recover.
+
+Consider spin-$1/2$ sites divided between left and right laboratories.
+Count the up spins by $N_L,N_R$. Let
+\begin{equation}
+ H=D-X,\qquad X=C+C^\dagger,\qquad
+ C=\sum_{i\in L,j\in R}J_{ij}\sigma_i^+\sigma_j^- .          \label{mag}
+\end{equation}
+Here $\sigma^+=\ket1\bra0$ creates an up spin. The operator $D$ commutes
+with $N_L,N_R$ separately and may contain interactions
+within and across the cut. The range and total strength per site are uniformly
+bounded on a graph of bounded degree. There are $m$ exchange bonds across
+the cut and $\sum|J_{ij}|^2\ge c_1 m$ for some $c_1>0$. Work at fixed
+$N=N_L+N_R$ with density bounded away from 0 and 1. These are spins
+with transverse control and a shared convention for the axes. Separate
+conservation of the two local counts during readout is not imposed
+\cite{bartlett}.
+
+\lead{The rate}
+At every fixed $0<T<\infty$ the distillable entanglement of this Gibbs
+sector is at least $\frac12\log_2 m-O(1)$. At sufficiently high fixed
+temperature we obtain the matching law
+\begin{equation}
+                 \boxed{\displaystyle \ED=\tfrac12\log_2 m+O(1).} \label{numberlaw}
+\end{equation}
+On a square lattice cut down the middle, $m$ grows with the length of the
+cut. The leading term gains one ebit per fourfold increase in length.
+A chain cut at a single bond has no such growth parameter.
+
+\lead{Why one half?}
+Put $Y=\ii(C-C^\dagger)$. A rotation by $\theta$ on the left turns $X$
+into $X\cos\theta+Y\sin\theta$. The mean vector has length of order $m$.
+The transverse fluctuation is at most of order $\sqrt m$. One can resolve
+of order $\sqrt m$ angles with bounded uncertainty in the label. Replacing
+each control qubit by a register of that size converts this angular
+resolution into \eqref{numberlaw}. The derivation in \rref{angles} uses
+only local spin measurements to read the angle.
+
+The result also has a single-sample form. For any integer $q$ with
+$2\le q=o(\sqrt m)$, one can recover in one trial a state of fidelity
+$1-o(1)$ with
+\[
+                    \frac{1}{\sqrt q}\sum_{j=0}^{q-1}\ket{j,j}.
+\]
+The parties can choose the register size before receiving the spins.
+For instance, $q$ can be the largest power of two below $\sqrt m/\ln m$.
+
+Related logarithms for non-Abelian singlets~\cite{zeng,mo} involve
+representation spaces of growing dimension. Here the group is Abelian.
+Every irreducible representation has dimension one, and at infinite
+temperature the fixed-number ensemble is a mixture of product states.
+\leaf
+
+\section{A magnet made of independent pairs}\label{example}
+Take $m$ identical bonds, one spin on either side of each bond, with
+$D=0$ and $J_{ij}=J>0$ in \eqref{mag}. Put $a=\beta J$. In the basis
+$00,01,10,11$ the ordinary state of one bond is
+\[
+ \tau_1=\frac{1}{2+2\cosh a}
+ \begin{pmatrix}
+ 1&0&0&0\\
+ 0&\cosh a&\sinh a&0\\
+ 0&\sinh a&\cosh a&0\\
+ 0&0&0&1
+ \end{pmatrix}.
+\]
+It is separable for $\sinh a\le1$, as one sees by taking a partial
+transpose~\cite{peres,ppt}. The whole array is then separable too.
+
+Now measure only the total number $N$ in the array, keeping every outcome
+and reporting it to both parties. No individual bond count is revealed.
+For $a=0.8$ and $m=4{,}096$ we find
+\[
+         4.734\ <\ \ED(\text{array with total count})\ <\ 6.055
+                    \qquad\text{ebits per preparation}.
+\]
+The lower bound uses two sets of transverse spin measurements. The
+upper bound allows arbitrary LOCC. Both are finite-array results.
+
+\fig{phase}{The information in a relative rotation}{%
+\textbf{a}\enspace The two mean correlations trace a circle as the angle
+varies. The ellipses have semiaxes equal to one standard deviation of
+each measured mean for $64$ and $1,024$ bonds at $a=0.8$.
+\textbf{b}\enspace Bounds for an array with the total count reported.
+The shaded region is the allowed interval between the bounds.
+Both curves gain about half an ebit per doubling at large $m$.}
+
+\noindent
+The example separates two roles of the preparation. The conserved
+number fixes the phase of the output. The weak correlations on the
+exchange bonds make the relative rotation readable. The two effects
+can be varied independently by changing the record and the temperature.
+\leaf
+
+\section{What an experiment could settle}\label{discussion}
+The large-system prediction separates two questions that can be checked
+independently. Does the interaction leave enough evidence to recognize a
+relative exchange? Can a definite global phase survive preparation and
+readout? Section~\ref{shots} gives evidence for the first using ordinary images.
+The second is the demanding one.
+
+\lead{Test the size dependence first}
+For two independent preparations of the same chain, even ordinary
+occupation images can be paired to form $b$. At the three largest sizes
+in Table~1 the predicted contrasts $2\Fc-1$ are $0.941$, $0.951$ and
+$0.954$. The temperature doubles at each step. These are predictions for
+the ensemble that uses every sign outcome. They allow an experimental
+check of the interaction signal before attempting any coherent control.
+A gas of noninteracting fermions provides a useful control. Exchanging
+one spin then leaves the state invariant, and either convention for the
+vote gives zero mean contrast.
+
+\lead{Check the phase on fresh samples}
+For a source with a sign record, fix the label before choosing which of
+the two measurements in \rref{twotests} to perform. On $n$ independent
+preparations per setting, let $\widehat u,\widehat v_{\rm c}$ denote
+the sample means, with all trials included. Both readings lie in $[-1,1]$.
+Hoeffding's inequality~\cite{hoeffding} and a union bound give the
+following lower confidence bound for an ideal extraction, at confidence
+at least $1-\alpha$,
+\[
+ F\ \ge\ \frac{\widehat u+\widehat v_{\rm c}}2
+                -\sqrt{\frac{2\ln(2/\alpha)}n}.
+\]
+For $n=5{,}000$ per setting the subtraction is $0.0385$ rounded up
+at $95\%$ confidence. For the illustrative means in Fig.~\ref{fig:witness}
+the lower endpoint is $0.8815$ rounded down. The companion program
+\texttt{witness.py} implements this test. The bound covers sampling
+uncertainty. Missed particles, unequal copies and errors in the basis
+rotations require separate calibration.
+
+\lead{Compare the input with the output}
+If the circuit is implemented, the two output correlations must reproduce
+the independently measured $u$ and $v_{\rm c}$, even for a source that is
+not thermal. This comparison can help locate a failure. A large count
+contrast accompanied by a random phase record points to a problem at
+preparation or in reading the sign. A loss of contrast only after decoding
+points to the controls or the output measurements.
+
+\lead{A target for a two-copy experiment}
+Suppose the new apparatus preserves a probability of a positive vote of
+at least $0.953$, the conditional lower limit for the colder images in
+\rref{shots}. If the reported sign disagrees with a direct sign measurement
+in at most $5\%$ of trials, then $u\ge0.90$ and $v_{\rm c}\ge0.906$.
+An ideal decoder would give $F\ge0.903$ and a CHSH value of at least
+$2.554$, using Bob's axes proportional to $0.90 X\pm0.906 Z$.
+This is a prediction for a new preparation. A destructive parity measurement
+can test its sign on fresh samples. It cannot prepare the required coherence.
+
+With a perfect record the high-temperature yield is one pair per
+macroscopic bilayer, with zero density of pairs in the large-system limit.
+The striking feature is how little has to be retained about a hot sample.
+Its interactions record the relative orientation many times. The source
+needs to preserve just one symmetry sign to make that information useful.
+\leaf
+
+
+\appendix
+\pdfbookmark[0]{Methods and proofs}{methods}
+\linespread{1.197}\selectfont
+\renewcommand{\headtext}{Methods and proofs\quad\textbar\quad Relative orientation}
+\numberwithin{equation}{section}
+\section{Relative orientation and entanglement}\label{orientation}
+A common argument underlies the binary and angular protocols.
+Let $U_L,U_R$ be local unitaries with $U_L^q=U_R^q=\id$.
+Suppose the sample has support in the $\omega^n$ eigenspace of
+$U_L U_R$, where $\omega=\exp(2\pi\ii/q)$ and $n$ is known. Each party
+prepares a uniform superposition of $q$ labels and uses label $j$
+to apply the $j$th power of the corresponding unitary. Writing $d$ for
+the difference between the labels gives the exact isometry
+\begin{align}
+ \ket\psi &\longmapsto \frac1{\sqrt q}
+       \sum_{d=0}^{q-1}\ket{\phi_{d,n}}\, U_L^d\ket\psi, \nonumber\\
+ \ket{\phi_{d,n}}&=\frac1{\sqrt q}\sum_{\ell=0}^{q-1}
+       \omega^{n\ell}\ket{\ell+d,\ell}.                         \label{iso}
+\end{align}
+All labels are modulo $q$. To obtain this expression, factor out the
+common rotation $(U_L U_R)^\ell$. It contributes the same phase on every
+vector in the support. One local phase gate removes $n$.
+
+Let $J$ be uniform on the $q$ differences and let $R$ denote the result of
+an LOCC measurement on $U_L^J\rho U_L^{-J}$. Apply this measurement to
+the sample in \eqref{iso}. Dephase between the differences by averaging
+opposite clock phases on the two registers. The resulting joint weights
+of $d$ and the measurement record are precisely the law of $(J,R)$. Thus
+guessing the difference and subtracting it locally gives Bell overlap equal
+to the success probability of that guess.
+
+The conditional register state is a mixture of orthogonal maximally
+entangled states with reduced state $\id/q$. Hashing with the record
+available gives
+\begin{equation}
+                \ED(\rho)\ge \log_2 q-\HH(J\mid R)=I(J;R).       \label{lower}
+\end{equation}
+For $q=2$, retaining only $|b|$ after correcting the sign of the vote
+gives the same conditional entropy. For each magnitude the two posterior
+probabilities are simply interchanged on reversing the vote.
+
+\lead{The upper bound}
+If the rotation average $\Delta\rho$ is separable, then
+\begin{equation}
+ \ED(\rho)\le D_2(\rho\Vert\Delta\rho)
+             =\HH(\Delta\rho)-\HH(\rho).                       \label{upper}
+\end{equation}
+Here $D_2$ is relative entropy with logarithms to base two. The equality
+uses invariance of $\ln(\Delta\rho)$ under the rotations. The difference
+is also the Holevo information of the rotation ensemble
+\cite{gour,ma}. We can use the full circle for this upper bound even when
+we use a finite subgroup in \eqref{lower}.
+\leaf
+
+\renewcommand{\headtext}{Methods and proofs\quad\textbar\quad Thermal response}
+\section{A lower bound on the thermal response}\label{curvature}
+We give the argument in finite volume. It applies to both \eqref{split}
+and \eqref{mag}. In the latter put $\bar H=D$ and $V=X$.
+Use $m$ for the number of active bonds, with $m=M$ in the bilayer.
+Locality means finite range, bounded degree and bounded sum of interaction
+norms incident on a site. Constants below can depend on these bounds,
+the density margin, the interaction strength and a fixed upper bound
+$\beta_0$ for $\beta$. Set $\hbar=1$.
+
+Write $L=\bar H-t'V$, $-1\le t'\le1$, and let $\rho$ be its Gibbs state
+in the chosen sector. Every inverse of $\rho$ is taken on that sector.
+The following inner product will be useful,
+\[
+ (A,B)_\rho=\tr\sqrt\rho\,A^\dagger\sqrt\rho\, B,\qquad
+ \|A\|_\rho^2=(A,A)_\rho .
+\]
+With $V_0=V-\langle V\rangle$, differentiation under the trace gives
+\begin{equation}
+ f''(t')=\beta^2\int_0^1\tr\rho^{1-u}V_0\rho^u V_0\dd u
+       \ \ge\ \beta^2\|V_0\|_\rho^2.                          \label{duhamel}
+\end{equation}
+In the energy basis the integral weights a pair of probabilities by
+their logarithmic mean, at least their geometric mean. Our task is
+to show $\|V_0\|_\rho^2\ge c m$.
+
+\subsection*{Local responses}
+For a positive fraction of the $m$ positions, we exhibit a local
+Hermitian $A_i$ preserving the sector with $C_i=[V,A_i]$ satisfying
+$\tr\rho C_i^\dagger C_i\ge c>0$. All these operators have uniformly
+bounded norm and range.
+
+In the bilayer take $A_i$ to exchange the up layers on rung $i$. Then
+$C_i^\dagger C_i=U^2 Q_i$, where $Q_i$ selects one fermion of each spin
+on the rung. To bound $q_i=\tr\rho Q_i$, transpose each of the four
+symmetric or antisymmetric modes there with a mode of the same species
+at an independently uniform rung. The unitary preserves the sector.
+On any occupation pattern with $a,b'$ particles in the two orbitals of
+a given spin, the probability of exactly one on the target rung is
+\[
+ \frac{a+b'}M-\frac{2ab'}{M^2}
+       \ \ge\ 2\nu(1-\nu),\qquad \nu=\frac{a+b'}{2M}.
+\]
+The choices for the two spins are independent. The test is diagonal in
+this basis, so the same lower bound on the product holds for the averaged
+probability in any state with the prescribed counts.
+\leaf
+
+Thus some unitary $R$ on at most five rungs gives
+$p=\tr R\rho R^\dagger Q_i\ge c$. Only a bounded number of local terms
+can change. Applying relative entropy monotonicity to the two-outcome
+test gives
+\begin{equation}
+ p\ln(1/q_i)-\ln2
+ \ \le\ D_{\rm rel}(R\rho R^\dagger\Vert\rho)
+ \ \le\ \beta\|R^\dagger L R-L\|\le C\beta.                   \label{localprob}
+\end{equation}
+This proves the required uniform lower bound. For a grand canonical
+trace, average instead over unitaries within each of the two local
+exchange eigenspaces on the rung. Each has dimension eight and $Q_i$
+has rank two there. This averaging argument only compares states.
+The unitaries need not be laboratory operations. Even Hamiltonian terms
+away from the rung commute with every operator on it.
+
+For \eqref{mag} take $A_i$ to be the Pauli $Z_i$ at a left endpoint.
+Each incident bond contributes an orthogonal term in $C_i$, with
+normalized squared Hilbert--Schmidt norm $2|J_{ij}|^2$.
+Hence on at least $c m$ distinct sites the normalized trace of
+$C_i^\dagger C_i$ on its support exceeds a positive constant.
+To pass to the thermal expectation, exchange this bounded support with
+uniformly sampled distinct sites by a permutation moving at most twice
+as many sites. Then dephase in the occupation basis there by independent
+random $Z$ gates. The resulting average on the support is the law of
+sampling without replacement from the fixed numbers of up and down
+spins. Every local string has probability bounded below at interior
+density for large systems. Apply \eqref{localprob} to the effect
+$C_i^\dagger C_i/K_0$, with a uniform upper bound $K_0$ on its norm
+before division. All comparison unitaries preserve total number.
+
+\subsection*{From local probability to thermal norm}
+In an energy basis let $p_a$ be the eigenvalues of $\rho$. The part of
+$\sum_{a,b}p_b|(C_i)_{ab}|^2$ with $|E_a-E_b|>R_0$ is at most
+$\|[L,C_i]\|^2/R_0^2$. The commutator is local and uniformly bounded.
+Choose a fixed $R_0$ large enough to leave at least half the lower
+bound. On the remaining terms
+$\sqrt{p_a p_b}\ge p_b\exp(-\beta R_0/2)$. We have proved
+\begin{equation}
+                         \|C_i\|_\rho^2\ge c_2>0 .             \label{ci}
+\end{equation}
+
+The next step matters when correlations are long ranged. A lower bound
+on each local fluctuation by itself would give no lower bound on the
+fluctuation of their sum. We construct test operators whose mutual inner
+products can be estimated by commutators.
+\leaf
+
+\subsection*{Adding the responses without a clustering assumption}
+Local filtering is useful in the study of Gibbs-state identifiability
+\cite{anshu,chen,berg}. Here we use it to construct a witness for the
+curvature in a constrained ensemble. Define
+\[
+ \alpha_t(A)=\ee^{\ii tL}A\ee^{-\ii tL},\qquad
+ B_i=\int_{\R}g_\delta(t)\alpha_t(A_i)\dd t,
+ \qquad g_\delta(t)=\frac{\ee^{-t^2/(2\delta^2)}}{\sqrt{2\pi}\delta}.
+\]
+For bounded local $O_i,O'_j$, the Lieb--Robinson bound
+\cite{lr,nsy} gives
+\[
+ \|[\alpha_t(O_i),O'_j]\|\le K\exp(v|t|-\mu\,\dist(i,j)).
+\]
+For finite range, take $\mu$ larger than the volume-growth exponent
+of the graph, increasing $v$ if needed. Then the spatial factor is
+summable. In the fermionic case all the operators
+in the bound are even. We use the estimate before restriction to a
+sector. Integrating the bound for $[L,A_i]$ against the local terms of $V$
+gives $\|[V,\alpha_t(A_i)-A_i]\|\le K |t|\ee^{v|t|}$. Thus
+$\|[V,B_i]-C_i\|=O(\delta)$ uniformly in size.
+
+Define the Hermitian operator
+\begin{equation}
+ T_i=\rho^{-1/2}[B_i,\sqrt\rho\, C_i^\dagger\sqrt\rho]\rho^{-1/2}.
+\end{equation}
+The inverse powers look costly. In fact $T_i$ is the difference of
+$(\rho^{-1/2} B_i\rho^{1/2})C_i^\dagger$ and
+$C_i^\dagger(\rho^{1/2} B_i\rho^{-1/2})$. The conjugated $B_i$ are the
+same real-time integrals with $g_\delta(t)$ replaced by
+$g_\delta(t\pm\ii\beta/2)$, by Fourier transformation in the energy basis.
+The absolute weights increase by the constant
+$\exp(\beta^2/(8\delta^2))$. Applying the commutator bound to the resulting
+products, with time difference $t-t'$ in a double integral, gives
+\[
+                     \sup_i\sum_j\|[T_j,B_i]\|\le K_\delta .
+\]
+
+Cyclicity of the trace yields the useful identity
+\[
+                     (T_i,O)_\rho=(C_i,[O,B_i])_\rho .
+\]
+With $O=V_0$ this is at least $c_2/2$ for fixed small $\delta$ by
+\eqref{ci}. With $O=T_j$ its absolute value is at most
+$\|C_i\|\,\|[T_j,B_i]\|$. Consequently $T_*=\sum_i T_i$ over the selected
+positions satisfies
+\[
+ (T_*,V_0)_\rho\ge c m,\qquad \|T_*\|_\rho^2\le K_\delta m .
+\]
+Cauchy--Schwarz and \eqref{duhamel} give $f''(t')\ge c_0\beta^2m$.
+The function is even by the up-layer swap or by a left rotation through
+$\pi$. Integrating proves $f(1)-f(0)\ge c_0\beta^2m/2$.
+\leaf
+
+\renewcommand{\headtext}{Methods and proofs\quad\textbar\quad Measurement probabilities}
+\section{From pressure to an observable tail}\label{moments}
+The estimates here use a short interval of imaginary time, however low
+the physical temperature. If $O$ has bounded support, and each $L_i$
+is a local Hamiltonian with the uniform bounds above, then
+\begin{equation}
+ \|[L_n,[\,\ldots,[L_1,O]\ldots]]\|
+             \le C^n n!\,\|O\|.                               \label{localseries}
+\end{equation}
+Indeed, in the expansion into local terms each new term must touch the
+accumulated support, whose size grows at most linearly with the number of
+steps. The sum of incident norms is therefore at most $Cj$ at step $j$.
+This argument also works for even fermion operators. For related energy
+bounds see Ref.~\cite{arad}. Products of a fixed number of conjugations
+are controlled by the same series, since the multinomial coefficients
+sum to an exponential in $n$.
+
+Put $Y(u)=\ee^{-uV}\ee^{-uH}\ee^{u(H+V)}$ and
+$\Ad_R(A)=R A R^{-1}$. Direct differentiation gives
+\[
+ Y'Y^{-1}=\Ad_{\ee^{-uV}}\left(\Ad_{\ee^{-uH}}V-V\right).
+\]
+Use \eqref{localseries} on each of the $O(m)$ terms of $V$. The constant
+term cancels. Thus $\|Y'Y^{-1}\|\le C m u$ and $\|Y(u)\|\le\ee^{C m u^2}$
+for $0<u<u_0$ independent of volume. With Schatten norms and
+$p=\beta/u>1$, Hölder's inequality gives
+\begin{align*}
+ Z(H)\langle\ee^{-uV}\rangle
+ &\le \|\ee^{-uV}\ee^{-uH}\|_p\,
+       \|\ee^{-(\beta-u)H}\|_{p/(p-1)}\\
+ &\le \ee^{C m u^2} Z(H+V)^{u/\beta} Z(H)^{1-u/\beta}.
+\end{align*}
+All factors preserve the selected sector. This proves \eqref{mainmoment}.
+Since $H+V=\bar H$, taking $u=c_3\beta$ with sufficiently small $c_3>0$
+gives, for $0<\beta\le\beta_0$,
+\begin{equation}
+       \Prb(V\le c_4\beta m)\le\ee^{-c_5\beta^2m}              \label{tail}
+\end{equation}
+for some $c_4,c_5>0$. This finishes the single-sample proof for the
+bilayer. The threshold and exponent depend on the fixed interaction
+scale. In particular, the conclusion does not extend to $U=0$.
+
+For the magnet, a spectral measurement of $V$ would in general require
+a joint operation across the cut. We next give a local alternative.
+It also proves the following extension of the Ising mechanism
+of Ref.~\cite{kim}.
+
+\lead{A general spin-parity criterion}
+Let an $n$-qubit local Hamiltonian preserve $S=\prod_i Z_i$.
+For a cut $L,R$, put $W=\prod_{i\in L}Z_i$ and $V=(WHW-H)/2$.
+Suppose $V$ is supported on $m$ sites and $2^{-n}\tr V^2\ge c m$.
+Then either fixed sign of $S$ gives a Bell pair with error
+$O(\ee^{-c' m})$ at fixed $0<\beta<\infty$.
+For instance one can add a transverse field to the classical Ising
+example, taking the exchange to be $X_iX_j$ and the field along $Z$.
+\leaf
+
+\subsection*{Measuring an interaction by local spin readings}
+Choose each site's Pauli axis independently and uniformly. For every
+Pauli string of weight $k$ in $V$, use zero unless all $k$ axes match.
+On a match multiply the outcomes by $3^k$ and the coefficient of the
+string~\cite{shadows}. In the chosen product basis this defines a diagonal
+operator $\widehat V$ whose eigenvalue is the reported sum.
+The average over the axes satisfies $\Exp\widehat V=V$.
+
+For small $u$ the following operator inequality holds on the full space,
+\begin{equation}
+                  \Exp\ee^{-u\widehat V}
+                    \ \le\ \ee^{C m u^2}\ee^{-uV}.             \label{est}
+\end{equation}
+To prove it, reveal the axes one at a time. Write $G$ for the current
+conditional expectation of $\widehat V$ and $G+D'$ for its value after
+the next revelation. The increment has conditional mean zero. It acts
+only near the new site and has bounded norm, since each site occurs in
+a bounded number of strings of bounded weight. Each $G$ is itself a
+uniformly local Hamiltonian.
+
+Set $Y=\ee^{uG/2}\ee^{-u(G+D')/2}$. By \eqref{localseries},
+\[
+ Y'Y^{-1}=-\tfrac12\Ad_{\ee^{uG/2}}D'=-\tfrac12D'+O(u).
+\]
+It follows in operator norm that $YY^\dagger=\id-uD'+O(u^2)$ with a
+volume-independent remainder. Taking conditional expectation and undoing
+the conjugation gives
+\[
+ \Exp[\ee^{-u(G+D')}\mid\text{previous axes}]
+                 \le\ee^{Cu^2}\ee^{-uG}.
+\]
+Iteration over $O(m)$ sites proves \eqref{est}.
+
+Taking its expectation in the sector Gibbs state changes only the constant
+in \eqref{mainmoment}. Thus \eqref{tail} holds for the reported sum, with
+possibly smaller positive constants. Only the input to the controlled rotations needs a fixed charge.
+
+We also need a second moment. For two strings on disjoint supports the
+average of the product estimator is exactly the operator product,
+by independence of the axes. Only $O(m)$ pairs overlap, each with
+bounded contribution. Thus
+\begin{equation}
+              \|\Exp\widehat V^2-V^2\|\le C m.                \label{second}
+\end{equation}
+Both estimates apply to linear combinations of the two quadratures
+in \eqref{mag} with coefficients of modulus at most one.
+
+\lead{Proof of the parity criterion}
+Each string in $V$ is odd under $W$, so
+$\sum_{i\in L}2^{-n}\tr|[V,Z_i]|^2\ge4\cdot 2^{-n}\tr V^2$.
+At least $c' m$ terms are bounded below by a constant.
+Use $A_i=Z_i$ in \rref{curvature}. Averaging over unitaries preserving
+parity on the support of $C_i$ plus one spare site makes the reduced state
+on the support maximally mixed. Thus \eqref{localprob} applies.
+Equation~\eqref{est} now distinguishes the two orientations by the
+sign of the estimate, since each retained string is still odd under $W$.
+Use \eqref{iso} for the two local parities.
+\leaf
+
+\renewcommand{\headtext}{Methods and proofs\quad\textbar\quad Separability}
+\section{Separability before the sign is recorded}\label{sep}
+For bounded local spin systems, high-temperature separability is known
+\cite{bakshi,putterman}. For fermions, high-temperature decompositions
+into Gaussian states are known as well~\cite{ramkumar}. A Gaussian
+decomposition alone need not respect the cut between spins. We include
+a short argument tailored to this cut.
+
+Write $H=\sum_a h_a$ with $h_a=\lambda_a X_a\otimes Y_a$ a product
+of Hermitian contractions across the two parties, with real $\lambda_a$.
+Use the spin-preserving hops and the on-site densities in \eqref{hub}.
+Their factors are even on each side. A term touches at most $k$ rungs,
+and $\sum_{a\ni i}|\lambda_a|\le J_0$. For spin lattices one can simply
+expand into Pauli strings.
+
+\lead{Connected words}
+Expand $\ee^{-\beta H}$ in ordered words and group the letters of each
+word into components under overlap of supports. Disjoint components
+commute. Summing the interleavings cancels the multinomial factor,
+giving a sum over unordered families of disjoint connected words $p$.
+For $p=(a_1,\ldots,a_l)$ its operator is
+\[
+ A_p=\frac{(-\beta)^l}{l!}\,\operatorname{Re}(h_{a_1}\cdots h_{a_l}),
+ \qquad w_p=\frac{2\beta^l}{l!}\prod_j|\lambda_{a_j}|.
+\]
+The real part means Hermitian part. We can take it for each word by
+averaging over reversal, which leaves the support $S_p$ unchanged.
+All series are absolutely convergent in fixed volume.
+
+In formulas, if $\Gamma$ ranges over such families, then
+\[
+              \ee^{-\beta H}=\sum_\Gamma\prod_{p\in\Gamma}A_p .
+\]
+To check the factorial, fix the component lengths $l_1,\ldots,l_r$.
+Their ordered words admit $(\sum_j l_j)!/\prod_j l_j!$ interleavings.
+Components have disjoint nonempty supports, so there is no ambiguity
+about which letters belong to which component.
+
+Each $C_p=w_p\id+A_p$ is a sum of positive products. Indeed for
+contractions $X,Y$,
+\[
+ \operatorname{Re}(X\otimes Y)=
+ \operatorname{Re}X\otimes\operatorname{Re}Y-
+ \operatorname{Im}X\otimes\operatorname{Im}Y .
+\]
+For Hermitian contractions $P,Q$, the operator $\id+P\otimes Q$ is
+the average of $(\id+P)\otimes(\id+Q)$ and
+$(\id-P)\otimes(\id-Q)$. The same holds with $Q$ replaced by $-Q$.
+Products of disjoint $C_p$ stay separable because the positive factors
+on either side commute on disjoint supports.
+
+\lead{The remaining coefficients}
+Expand $A_p=C_p-w_p\id$. For every chosen disjoint family of $C_p$,
+the coefficient is the scalar sum $Z_-(R)$ of products of $-w_p$
+over all disjoint families in the remaining region $R$, including the
+empty family. We verify positivity next.
+\leaf
+
+Set $Z_-(\varnothing)=1$. Deleting $i\in R$ gives
+\[
+ Z_-(R)=Z_-(R\setminus\{i\})
+ -\sum_{p:\ i\in S_p\subset R}w_p Z_-(R\setminus S_p).
+\]
+If $\sup_i\sum_{p\ni i} w_p\ee^{|S_p|}\le1/2$, induction shows that
+$Z_-(R)/Z_-(R\setminus\{i\})\ge1/2$. Indeed the ratio for deleting
+the other $|S_p|-1$ sites in the smaller set costs at most
+$2^{|S_p|-1}$. This proves the assertion.
+
+To bound the sum, choose a letter containing $i$ as root and a spanning
+tree of overlaps on the $l$ labelled positions. There are at most
+$l^{l-1}$ rooted trees. Summing weights from the leaves, the root costs
+$J_0$ and each other letter at most $kJ_0$. Hence
+\begin{equation}
+ \sum_{p\ni i}w_p\ee^{|S_p|}\le
+ 2\sum_{l\ge1}\frac{l^{l-1}}{l!}\beta^l J_0(kJ_0)^{l-1}\ee^{kl}.
+\end{equation}
+For example $l!\ge(l/\ee)^l$ bounds this sum by
+$2z/[k(1-z)]$ when $z=\beta kJ_0\ee^{k+1}<1$. Taking
+$z\le k/(k+4)$ suffices for the induction. The threshold is uniform
+in size but deliberately conservative. The numerical examples use
+the extraction formula, which does not require this threshold.
+The resulting separable expansion also survives projection onto specified
+$N_{\ud},N_{\dn}$, since those projections are local across the spin cut.
+In the purely diagonal bilayer, $K=0$, separability of the ordinary
+ensemble holds at every temperature.
+
+\subsection*{Which rotation averages are separable?}
+The upper bound \eqref{upper} requires a further step. If the ordinary
+state $\tau$ is separable, dephasing $\rho_s$ by the up-spin swap gives
+\begin{equation}
+ \frac{\rho_s+W\rho_s W}{2}=
+ \frac1{p_s}\sum_{\alpha\gamma=s}
+ (P^\ud_\alpha\otimes P^\dn_\gamma)\,\tau\,
+ (P^\ud_\alpha\otimes P^\dn_\gamma),                         \label{dephase}
+\end{equation}
+where $P^\sigma_\alpha$ projects onto the indicated local swap sign.
+The right side is the outcome of local measurements and classical
+selection. It is separable. In the magnet, averaging over the left angle
+has exactly the same effect, with $P^\ud_\alpha,P^\dn_\gamma$ replaced
+by the two local number projectors and $\alpha+\gamma=N$.
+Here the ordinary state means the Gibbs state \emph{before} fixing
+the total number.
+
+This is why the orientation ensemble gives an upper bound on entanglement
+only under a separability hypothesis. At low temperature the unconditioned
+system may itself supply additional pairs.
+\leaf
+
+\renewcommand{\headtext}{Methods and proofs\quad\textbar\quad The thermal crossover}
+\section{Optimality in the thermal crossover}\label{crossover}
+All traces in this section are in the given sign sector. Let $J$ be a
+fair sign. The two states to be distinguished are $\rho_s$ for $J=+1$
+and $W\rho_sW$ for $J=-1$.
+Let $P_{\rm guess}$ denote the best discrimination probability allowing
+an arbitrary joint measurement. At sufficiently high temperature,
+\begin{equation}
+  \Fc\le F_\star\le P_{\rm guess},\qquad
+  \Isc\le\ED(\rho_s)\le\chi(J\,;\,\text{sample}).              \label{squeeze}
+\end{equation}
+For the second pair of bounds use \eqref{lower}, \eqref{upper}
+and \eqref{dephase}, now taking $P$ in \eqref{isc} in the fixed sector.
+For the first, let $L$, $0\le L\le\id$, be the pullback of a Bell projector
+under any deterministic LOCC protocol. Its expectation on \eqref{dephase}
+is at most $1/2$. Consequently
+\[
+ \tr L\rho_s\le\tfrac12+\tfrac12\tr L(\rho_s-W\rho_sW)
+           \le\tfrac12+\tfrac14\|\rho_s-W\rho_sW\|_1
+           =P_{\rm guess}.
+\]
+The last expression is the binary discrimination formula~\cite{helstrom}.
+This use of a joint measurement is a relaxation in an upper bound.
+The protocol of \rref{readout} itself needs only one classical
+message for a known sign.
+
+\subsection*{Two orderings of the thermal factors}
+Define, with $a=\beta |U|/2$,
+\begin{equation}
+ L_0=\ee^{-\beta K/2}\ee^{-\beta D/2},\quad A=L_0^\dagger L_0,\qquad
+ R=L_0\ee^{ab}L_0^\dagger,\quad R'=\ee^{ab/2}A\ee^{ab/2}.     \label{rv}
+\end{equation}
+The two operators have the same trace. In $R$ the interaction biases
+a classical variable before a common state preparation. In $R'$ it
+biases the final count itself. For either $Q=R,R'$ and small enough
+$\beta$,
+\begin{equation}
+  \ee^{-CM\beta^3}\ee^{-\beta H}\ \le Q\le\
+  \ee^{CM\beta^3}\ee^{-\beta H}.                              \label{loewner}
+\end{equation}
+
+To prove this, put $D'=D-V$. Since $[D,V]=0$, the two operators are the
+symmetric products in $K,D'$ in the two possible orders. For
+$Y(t)=\ee^{tH/2}\ee^{-tD'/2}\ee^{-tK/2}$,
+\[
+ 2Y'Y^{-1}=H-\Ad_{\ee^{tH/2}}D'
+        -\Ad_{\ee^{tH/2}\ee^{-tD'/2}} K .
+\]
+The constant term cancels and the linear term is anti-Hermitian.
+By \eqref{localseries} the remaining terms have norm at most $CMt^2$.
+Integrating the logarithmic derivative of $\|Y(t)v\|^2$ for each vector
+bounds $YY^\dagger$ between $\exp(\pm CMt^3)\id$. Conjugating by
+$\ee^{-tH/2}$ and interchanging $K,D'$ proves \eqref{loewner}.
+\leaf
+
+\subsection*{A classical binary experiment}
+Write $\Pi_l$ for the spectral projector of $b$ at $l$ and
+$w_l=\tr A\Pi_l$. Since $W$ commutes with $K,D$ and reverses $b$,
+$w_l=w_{-l}$. Consider an integer observation $l$ with conditional law
+\begin{equation}
+     P_j(l)=\frac{w_l\ee^{jal}}{\sum_r w_r\ee^{ar}},
+               \qquad j=\pm1.                                \label{classlaw}
+\end{equation}
+The optimal rule is to guess the sign of $l$, splitting ties.
+Write $\eps_{\rm cl}$ for its error probability and $I_{\rm cl}$ for
+its information about the fair sign.
+
+The ensemble for the normalized $R$ and its reflection can be prepared
+from this observation alone. Upon receiving $l$, prepare
+$L_0\Pi_l L_0^\dagger/w_l$, omitting zero weights. Conversely, measuring
+$b$ in the normalized $R'$ and its reflection gives \eqref{classlaw}
+exactly. The former construction gives an upper bound by data processing.
+The latter gives an achievable measurement on the comparison ensemble.
+
+Normalization at most doubles the exponent in \eqref{loewner}. Applying
+the lower operator bound to the two error effects of any binary test,
+and the upper bound to the error of the count, yields
+\begin{equation}
+ \ee^{-CM\beta^3}\eps_{\rm cl}
+ \le 1-F_\star\le1-\Fc\le
+ \ee^{CM\beta^3}\eps_{\rm cl}.                               \label{expsand}
+\end{equation}
+The constant $C$ can increase between formulas. When $M\beta^2$ is
+bounded, both normalized comparisons also have trace distance $o(1)$
+from the true state. Conditional entropy continuity~\cite{winter},
+applied to the \emph{binary} register $J$ given the sample, costs $o(1)$
+independently of the sample dimension. The same holds after measuring
+$b$. By \eqref{squeeze},
+\[
+              \Isc=I_{\rm cl}+o(1),\qquad
+              \ED(\rho_s)=I_{\rm cl}+o(1).
+\]
+For $K=0$ these relations and the fidelity bounds are exact at every
+temperature and size.
+
+\subsection*{The weights of the count}
+The unnormalized weight of a configuration $n$ before the bias
+$\ee^{ab(n)}$ in \eqref{classlaw} is
+\begin{equation}
+           \ee^{-\beta D(n)}
+           \bra n P_s\ee^{-\beta K}\ket n .                    \label{config}
+\end{equation}
+This follows by inserting the occupation basis in $\tr A\Pi_l$ with
+the sign projector restored. The weight is nonnegative since the
+projector commutes with $K$. We show that the factor from hopping and
+projection can be replaced, to the required accuracy, by a constant.
+\leaf
+
+\subsection*{Removing the common weight}
+Let $h$ be the one-particle matrix of $K$, including both spins. It
+has zero diagonal and uniformly bounded norm. For occupied orbitals $I$,
+the diagonal matrix element of $\ee^{-\beta K}$ is the principal minor of
+$\ee^{-\beta h}$ on $I$, by the exterior-power action on Slater states.
+Expanding the matrix logarithm gives, uniformly in $I$,
+\begin{equation}
+ \ln\det(\ee^{-\beta h})_{I,I}
+   =\tfrac12\beta^2 C(I)+O(M\beta^3),\qquad
+ C(I)=\sum_{i\in I,j\notin I}|h_{ij}|^2.                     \label{minor}
+\end{equation}
+Indeed the quadratic term is the trace of
+$[(h^2)_{I,I}-(h_{I,I})^2]/2$. The remainder is bounded by rank times
+an operator-norm remainder. For the term with $S$ inserted, use the
+minor with row set $SI$ and column set $I$, up to a sign. Each column
+in $I\setminus SI$ now has norm at most $C\beta$. The other columns
+have norm at most $\ee^{C\beta}$. Hadamard's inequality bounds this term
+by $\ee^{CM\beta}(C\beta)^{|I\setminus SI|}$.
+
+Start from uniform occupations, independently for the two spins subject
+to their counts, or independent fair bits in the grand canonical trace.
+Let $k$ count the rungs with $m_{i\ud}=m_{i\dn}=1$. We have
+$\Exp k/M\to v$ and $|I\setminus SI|\ge 2k$.
+For fixed counts, the single-spin probability of one on a rung is
+$2\nu_{\sigma,M}(1-\nu_{\sigma,M})\,2M/(2M-1)$ with
+$\nu_{\sigma,M}=N_\sigma/(2M)$.
+
+Both $k$ and $C(I)$ change by $O(1)$ under a transposition or a bit flip.
+Revealing the two random permutations used to sample the occupied sets,
+or the independent bits, gives bounded martingale differences. In the
+permutation case, couple two choices of the next item by transposing
+the two items in the completion. The bounded-difference inequality
+\cite{azuma} therefore gives exceptional probability
+$O(\exp(-c\delta^2 M))$ for deviations above $\delta M$ from either mean.
+
+Take $\delta\to0$ slowly enough that $\delta^2/(\beta+M^{-1})\to\infty$.
+All exponential weights, including the bias, are bounded above by
+$\ee^{CM\beta}$, and the typical diagonal weights are at least
+$c\ee^{-CM\beta}$. On the typical set, \eqref{minor} gives
+\[
+ \bra n P_s\ee^{-\beta K}\ket n=
+ \tfrac12\exp\!\left(\tfrac12\beta^2\Exp C(I)
+                         +o(1+M\beta^2)\right).
+\]
+The off-diagonal minor is negligible there. After this replacement we
+can remove the restriction on $C(I)$ by the same exceptional-set bound.
+
+This cancellation explains why a finite hopping strength drops out of
+the leading crossover. Its first contribution to the log weight is
+quadratic in $\beta$. At $\beta$ of order $1/\sqrt{M}$ that term can
+still be of order one, but its variation over typical configurations
+goes to zero. Its common part disappears upon normalization.
+\leaf
+
+\subsection*{A tilted random walk}
+With just $k$ restricted to the typical range, condition on the totals
+$m_{i\sigma}$ at every rung. These fix $D$. Before biasing, the two layer
+choices for each singly occupied spin are independent fair choices.
+Thus the count $b$ is a sum of $k$ fair signs, for either sign of $U$.
+The bias $\ee^{ab}$ makes each summand $\xi$ independent with
+\begin{equation}
+       \Prb(\xi=\pm1)=\frac{\ee^{\pm a}}{2\cosh a},\qquad
+       \Exp\xi=\tanh a,\qquad \var\xi=\operatorname{sech}^2 a .
+\end{equation}
+The weights of the totals may change substantially under the tilt.
+All we use is that $k/(Mv)\to1$ uniformly over the retained totals.
+
+For bounded $x$, the central limit theorem gives the conditional
+limit of $b/\sqrt{Mv}$ under $J=+1$ as a unit Gaussian shifted by $x$.
+More precisely, the distribution function differs uniformly by $o(1)$
+from $\Phi(\,\cdot-x)$, by applying the central limit theorem along
+each subsequence on which $x$ converges. This holds uniformly for
+the allowed $k$ since the summands are bounded and their variances
+tend to one. In particular ties have probability $o(1)$.
+The error in replacing \eqref{config} is $o(1)$ in total variation here.
+This proves the fidelity limit.
+
+The posterior probability of $J=+1$ in \eqref{classlaw} is
+$(1+\exp(-2ab))^{-1}$. Its binary entropy is a bounded continuous
+function of $ab=x b/\sqrt{Mv}$. Applying the same limit to its expectation
+proves the information formula in \eqref{limit}.
+
+\lead{When the error is small}
+Suppose instead $x\to\infty$, still with $\beta\to0$.
+For a fixed typical $k$, let $B_k$ be the sum of the original fair signs.
+The tilted error is
+\[
+ \frac{\Exp[\ee^{aB_k}(\mathbf1_{B_k<0}
+           +\tfrac12\mathbf1_{B_k=0})]}{(\cosh a)^k}.
+\]
+The numerator is at most one and at least $c\exp(-2a\sqrt{k})$,
+by considering $-2\sqrt{k}\le B_k<0$. Its logarithm is $O(1+x)$.
+Meanwhile $k\ln\cosh a\sim x^2/2$. The same estimates apply to the
+mixture over the totals. The omitted configurations have weight
+$\exp(-\omega(1+M\beta))$ relative to the typical contributions, even
+after allowing the tilt. They are negligible on the scale of this error.
+Both the uncertainty in the common weight and $M\beta^3$ in
+\eqref{expsand} are $o(x^2)$. This proves the stated exponent.
+
+The condition $\beta\to0$ in this last assertion is important.
+At fixed $\beta$ the comparison cost in \eqref{loewner} can itself be
+exponential in the volume. For that regime the finite-temperature
+estimate \eqref{tail} establishes exponential accuracy without
+identifying the exact coefficient in the exponent.
+\leaf
+
+\renewcommand{\headtext}{Methods and proofs\quad\textbar\quad The continuous angle}
+\section{Resolving the angle in a magnet}\label{angles}
+Let $\rho$ be the fixed-number state of \eqref{mag}. Write
+$\rho_\theta=\ee^{\ii\theta N_L}\rho\,\ee^{-\ii\theta N_L}$.
+Its Hamiltonian $H_\theta=D-V_\theta$ and its transverse quadrature are
+given by
+\[
+ V_\theta=X\cos\theta+Y\sin\theta,\qquad
+ W_\theta=-X\sin\theta+Y\cos\theta.
+\]
+In this section energies are measured in a fixed unit, for example the
+maximum allowed bond strength. Constants below are uniform for
+$0<\beta\le\beta_0$ at fixed finite $\beta_0$.
+
+\lead{The longitudinal and transverse measurements}
+Use a single set of random Pauli measurements to estimate both $X$ and
+$Y$. By \eqref{tail} and \eqref{est}, in state $\rho_\theta$ we have
+\begin{equation}
+ \Prb(\widehat V_\theta<c\beta m)\le\exp(-c'\beta^2 m).
+                                                               \label{long}
+\end{equation}
+Rotating the proof of the curvature bound preserves all norms. We claim
+that $\Exp\widehat W_\theta^2\le C m$.
+
+Indeed $\ln Z(H_\theta)$ is constant in $\theta$. Its first and second
+derivatives give the identities
+\begin{equation}
+ \langle W_\theta\rangle=0,\qquad
+ \int_0^1\tr\rho_\theta^{1-u} W_\theta\rho_\theta^u W_\theta\dd u
+                  =\langle V_\theta\rangle/\beta .             \label{ward}
+\end{equation}
+The right side is $O(m)$ uniformly. For each bond conjugate by a local
+$Z$ on one endpoint. The bond changes sign, and the Hamiltonian changes
+by an operator of bounded norm preserving the fixed sector. The Gibbs
+states differ in trace norm by $O(\beta)$, so each bond expectation
+is $O(\beta)$. To see the trace-norm estimate, interpolate the Hamiltonians
+by $L_t=L_0+tB$. The Gibbs derivative is
+$-\beta\int_0^1 \rho_t^{1-u}(B-\langle B\rangle_t)\rho_t^u\dd u$,
+with trace norm at most $2\beta\|B\|$ by Hölder's inequality.
+
+To pass from \eqref{ward} to $\langle W_\theta^2\rangle$, split the
+energy-basis sum at $\beta|E_a-E_b|=1$. Below the cutoff the arithmetic
+and logarithmic means of $p_a,p_b$ differ by a bounded factor. Above it,
+\[
+ p_a+p_b\le \coth(1/2)\,\beta(E_b-E_a)(p_a-p_b).
+\]
+The weighted sum needed here is
+\[
+ \sum_{a,b}(E_b-E_a)(p_a-p_b)|(W_\theta)_{ab}|^2
+      =\langle[W_\theta,[H_\theta,W_\theta]]\rangle .
+\]
+Only overlapping terms can survive the nested commutator, so this is
+$O(m)$. Thus the high-energy part costs at most $C\beta m$. Adding the measurement error in \eqref{second} proves the claim.
+\leaf
+
+\subsection*{Turning an angular error into a yield}
+Let $\widehat\theta=\arg(\widehat X+\ii\widehat Y)$, assigning any value
+at zero. On the good event in \eqref{long} the circular error in radians is
+at most $|\widehat W_\theta|/(c\beta m)$. On its complement use $\pi$.
+Hence
+\begin{equation}
+ \Exp\,\dist_{\mathbb S^1}(\widehat\theta,\theta)^2
+                         \le C/(\beta^2 m).                   \label{angleerr}
+\end{equation}
+
+Use \eqref{iso} with $U_L=\exp(2\pi\ii N_L/q)$ and the analogous $U_R$.
+The phase label is $N$ modulo $q$. Guess the relative label by rounding
+to the nearest of the $q$ equally spaced directions. For a fixed
+temperature and $q=o(\sqrt m)$, \eqref{angleerr} bounds the probability
+of a wrong guess by $Cq^2/(\beta^2m)=o(1)$.
+
+For a rate, take $q=\max(2,\lceil\beta\sqrt m\rceil)$ and represent the
+residual error $E$ by the integer of least absolute value modulo $q$,
+breaking ties deterministically. Its second moment is bounded by a constant
+when $\beta\sqrt m\ge1$ and trivially bounded for the smaller values.
+If $U_0$ is independent and uniform on $[-1/2,1/2]$, the differential
+entropy of $E+U_0$ equals $\HH(E)$. The Gaussian maximizes entropy at
+fixed variance, so
+\[
+ \HH(E)\le\tfrac12\log_2\bigl(2\pi\ee\,(\var E+1/12)\bigr)=O(1).
+\]
+Equation~\eqref{lower} gives $\ED\ge\log_2(1+\beta\sqrt m)-O(1)$.
+
+\subsection*{A matching upper bound}
+At high temperature \eqref{upper} applies to the full circle. Split it
+into $q$ equal arcs. The Holevo information of the arc label is at most
+$\log_2 q$. Within each arc it is at most the average relative entropy
+to the state at the centre $\phi$, since the average state minimizes
+average relative entropy. In natural units,
+\[
+ D_{\rm rel}(\rho_\theta\Vert\rho_\phi)
+  =\beta(1-\cos(\theta-\phi))\langle V_\theta\rangle_{\rho_\theta}
+  \le C\beta^2m/q^2 ,
+\]
+by \eqref{ward} and the local flip argument. The chain rule yields
+$\ED\le\log_2(1+\beta\sqrt m)+O(1)$, proving \eqref{numberlaw}.
+The bounds are uniform in the size of the bulk on either side.
+
+One can see the role of the interface already in the relative entropy.
+Terms in $D$ do not change under a relative rotation. Although the
+Hilbert space can grow exponentially in the volume, only the $m$ bonds
+that transport spin across the cut enter this distinguishability bound.
+Using an arc width of order $1/(\beta\sqrt m)$ keeps the information
+within an arc bounded.
+\leaf
+
+\subsection*{Finite-array bounds for the dimer example}
+Here the source retains $N$ for every run with its actual probability.
+This point is important because the example in \rref{example} uses
+all occupations, whereas \eqref{numberlaw} describes an individual
+interior sector.
+
+Choose $q=2^{2+\lceil(\log_2m)/2\rceil}$ labels and remove the phase
+$N$ in \eqref{iso}. The total count can then be dropped. Conditional on
+a difference label $j$ the matter used for inference has the ordinary
+rotated product distribution with angle $\theta_j=2\pi j/q$.
+On half the bonds measure a product of two transverse Pauli components
+for its cosine and on the other half for its sine. For example, with
+$\sigma^+=\ket1\bra0$ and Pauli matrices in the order $0,1$, one can
+use $X_L X_R$ and $Y_L X_R$. Directly from $\tau_1$ the product means are
+\[
+     r\cos\theta_j,\qquad r\sin\theta_j,\qquad
+     r=\frac{\sinh a}{1+\cosh a}=\tanh(a/2).
+\]
+The numbers of positive products $K_x,K_y$ are conditionally independent
+binomials with $m/2$ trials and probabilities one half plus half the
+corresponding mean. The lower curve in Fig.~\ref{fig:phase} is the exact
+finite sum $I(J;K_x,K_y)$ for uniform $J$.
+
+For the upper curve, the continuous rotation ensemble of the state with
+a count record has the same Holevo information as the rotated product
+state. The total number blocks are already orthogonal, and the record
+only duplicates their labels. Apply \eqref{upper} using the separability
+of the number-dephased state in every block. The relative entropy
+$D_2(\tau\Vert\Delta\tau)$ is convex in $\tau$.
+
+For one bond the $01,10$ block has weight
+$p=\cosh a/(1+\cosh a)$ and normalized Bloch vector $(\tanh a,0,0)$.
+Split this into two equiprobable pure states by adding opposite third
+components $\pm\operatorname{sech}a$. Use $00$ and $11$ as the remaining
+pure states. In the product decomposition, dephasing any pure vector by
+the left number gives entropy $\HH(N_L)$. Each active block contributes
+variance $\tanh^2 a/4$ and the other blocks contribute zero. The discrete
+variance bound above and concavity of the logarithm give
+\[
+ \ED\le \tfrac12\log_2\!\left[
+       2\pi\ee\left(mp\,\frac{\tanh^2 a}{4}+\frac1{12}\right)\right].
+\]
+The separation of the curves in Fig.~\ref{fig:phase} is a gap between
+bounds. Their common leading logarithm is fixed by the theory.
+\leaf
+
+\renewcommand{\headtext}{Methods and proofs\quad\textbar\quad Numerical calculations}
+\section{Numerical methods and error control}\label{numerics}
+\subsection*{Coupled squares}
+For Table~2 we order the orbitals within each spin as
+$A_1,B_1,\ldots,A_M,B_M$. A hop has the sign $(-1)^k$ where $k$ counts
+occupied orbitals strictly between its endpoints. In the fixed-number
+basis the dimension is $\binom{8}{4}^2=4{,}900$. Pairing each configuration
+with its signed layer reflection gives sectors of dimensions $2{,}468$
+and $2{,}432$. We diagonalize both and evaluate diagonal observables by
+weighting squared eigenvector entries with normalized Boltzmann factors.
+
+As a check we also build the Hamiltonian in the symmetric and antisymmetric
+basis. The rung hopping becomes diagonal and each imbalance $z_{i\sigma}$
+interchanges the two orbitals when exactly one is occupied. Determinant
+minors of the orbital rotation relate the two bases. The accompanying
+code checks full matrices on smaller systems and their actions on
+test vectors on the squares. It also implements the two controlled
+swaps on pure and mixed inputs and checks \eqref{count} directly.
+
+\subsection*{Long open chains}
+For Fig.~\ref{fig:scaling} the two layers are independent before
+conditioning. Put $z=4\cosh(\beta U/4)$. We centre the site energy at
+$U(n_\ud-\tfrac12)(n_\dn-\tfrac12)$, which adds only a constant to
+the grand canonical Hamiltonian. Let $d_l(n)$ denote a diagonal matrix
+element of the single-chain Gibbs operator on $l$ sites divided by $z^l$.
+For two chains set
+\begin{equation}
+ Z_l(b)=\sum_{n,n'}d_l(n)d_l(n')\,
+          \mathbf1_{\{\text{count of }(n,n')=b\}},\qquad Z_0=\delta_0 .
+ \label{zscore}
+\end{equation}
+Normalizing $Z_l$ over $b$ gives the required distribution.
+For $l\le7$ we obtain $d_l$ by exact diagonalization in the separate
+particle-number blocks. To evaluate \eqref{zscore}, assign the four
+possible states of a site the labels $0,\ud,\dn,2$. Let $b(a,a')$ be a
+single rung's vote. The discrete Fourier transform of $Z_l$ is
+\[
+ d_l^{\mathsf T}\Big(\ee^{-\ii\phi b(a,a')}\Big)_{a,a'}^{\otimes l}d_l .
+\]
+The $2l+1$ equally spaced frequencies suffice since $|b|\le l$.
+We apply the four-by-four matrix along one tensor axis at a time.
+
+This saves a large enumeration even on the short segments. The largest
+single-chain block used for seven sites has dimension
+$\binom73^2=1{,}225$. For comparison the two-layer Fock space on
+seven rungs has dimension $16^7$. The only information needed from a
+segment by the long-chain calculation is the distribution in
+\eqref{zscore} and its normalization.
+\leaf
+
+\subsection*{A positive expansion in intervals}
+Order sites along each open chain separately for each spin.
+Every nearest-neighbour hop then has nonnegative amplitude in the
+imaginary-time expansion for $t\ge0$. Expand in the hopping while
+keeping the on-site energies exact. In a closed history every bond is
+traversed an even number of times by each of the four species
+(two spins in two layers). A bond unused by all species separates
+independent intervals. The count adds across such a separation.
+
+Let $q_l$ be the contribution from an interval of $l$ rungs in which
+all $l-1$ bonds are used. The leftmost interval decomposition gives
+\begin{equation}
+               Z_n=\sum_{l=1}^n q_l*Z_{n-l},                 \label{renew}
+\end{equation}
+where $*$ is convolution in the count. Independent ordered time integrals
+on the intervals include all their interleavings. Equation~\eqref{renew}
+finds $q_1,\ldots,q_R$ recursively from the short chains. Dropping
+longer intervals and iterating gives the approximation for $M$ rungs.
+
+\lead{Truncation bound}
+Use $\|q_l\|_1$ for the sum over counts. We claim that
+\[
+ \|q_l\|_1\le a^{l-1},\qquad a=\tfrac12\big(\cosh^4(\beta t)-1\big).
+\]
+Fix a time-ordered list of hops, specifying the bond and species but
+letting the occupation determine the direction. A hop requires unequal
+bits on its two endpoints and toggles both. Thus each used bond imposes
+at least one prescribed exclusive-or relation between the \emph{initial}
+bits of its endpoints. Take one such relation per bond. Under the
+normalized on-site Gibbs law the rungs are independent and each single
+bit is fair. Exposing the rungs from left to right, each new relation
+has probability $1/2$ conditional on the past.
+
+The same argument applies starting at any holding interval in the closed
+history. For fixed hop times the normalized weight of a path is a
+geometric mean of the on-site product probabilities of the configurations
+visited, with weights equal to the fractions of time spent there. Bound
+it by the weighted arithmetic mean. For every chosen starting interval
+the path is determined uniquely by its configuration there. Summing
+therefore costs at most $2^{-(l-1)}$.
+
+For $h$ hops the remaining time integral contributes $(\beta t)^h/h!$.
+Summing orderings for given multiplicities replaces $h!$ by the
+product of the multiplicity factorials. Summing the four even counts
+on each bond and excluding the all-zero choice gives $\cosh^4(\beta t)-1$,
+as claimed.
+\leaf
+
+\subsection*{What the numerical bounds cover}
+In the positive expansion, the truncated law is the original law
+conditioned on the absence of an interval longer than $R$.
+An interval of length $l$ at a specified position has probability at most
+$\|q_l\|_1$. Indeed the unrestricted partition function is at least the
+product of the left and right partition functions, since the middle
+can consist of $l$ isolated rungs of normalized mass one. For $a<1$ and
+$M>R$ the total variation error is at most
+\begin{equation}
+       \sum_{l=R+1}^{M}(M-l+1)a^{l-1}
+                   \le (M-R)\frac{a^R}{1-a}.                  \label{tv}
+\end{equation}
+We use $R=7$, or the full chain for $M\le7$. The bound also controls
+the additive error in $\Fc$. For a histogram at distance $\delta$,
+the information in \eqref{isc} changes by at most
+$2\delta+(1+\delta)\hbin(\delta/(1+\delta))$ bits by conditional
+entropy continuity on the binary register~\cite{winter}.
+
+\lead{The individual signs}
+In these decoupled layers one can bound the change on conditioning
+without resolving long-chain spectra. Write $\tau_1$ for the normalized
+state of one chain. For $0\le f(b)\le1$ the term with the swap inserted
+in the trace is a sum over $n,n'$ of $|(\tau_1)_{n,n'}|^2 f(b(n,n'))$
+with fermionic signs. To see this, order the modes by layer. Exchanging
+two occupied lists gives $(-1)^{N(n)N(n')}$ and the density matrix
+preserves both spin counts. The absolute sum without $f$ is
+$P=\tr\tau_1^2$. Subtracting the unconditioned mean inside the signed
+term therefore bounds the change of any such expectation by $P/(1-P)$.
+
+The same expansion for a single chain gives a convenient bound,
+\[
+ P\le
+ \left[\frac{\cosh(\beta U/2)}{4\cosh^2(\beta U/4)}\right]^M
+ \left[1+\tfrac12\sinh^2(2\beta t)\right]^{M-1}.
+\]
+Use the isolated-site contribution for the denominator of
+$P=Z_{\rm one}(2\beta)/Z_{\rm one}(\beta)^2$. For its numerator sum
+over used or unused bonds with two species at $2\beta$. In Table~1
+the resulting change in fidelity is below $4\times10^{-34}$ for
+$M\ge64$. This estimate concerns the physical sectors. It is separate
+from truncation and numerical precision.
+
+\lead{An independent numerical check}
+We recomputed Table~1 without the eigensolver or the Fourier transform.
+For $t=1$, $U=4$, the matrix $l\id-H_l$ is entrywise nonnegative in
+the open-chain basis. We used the first 101 Taylor coefficients of its
+exponential at $\beta$ and multiplied the count polynomials directly.
+The scalar factors cancel after normalizing. At the same interval cutoff,
+all eight fidelities and rates agreed within $4\times10^{-13}$ in our runs.
+This compares two floating-point methods and is independent of the
+analytic bound \eqref{tv}.
+\leaf
+
+\renewcommand{\headtext}{Methods and proofs\quad\textbar\quad Experimental images}
+\section{Pairing the archived images}\label{shotmethods}
+The \texttt{cold\_D0} and \texttt{hot\_D0} files~\cite{chiuData} have
+$U/t=8.1(2)$ and $\kb T/(4t^2/U)=0.66(6)$ and $1.64(16)$, respectively.
+The first has $3{,}109$ singles, $2{,}983$ up and $3{,}032$ down images.
+The second has $630$, $569$ and $621$. We used every shot. In all
+arrays $+1$ means detection, $-1$ absence and $0$ outside the same
+80-site disk. The archive notes transpose the last two codes for singles.
+
+The count on the disk is invariant under simultaneous exchange of the
+two gases. Averaging over the results of a joint sign measurement thus
+preserves its distribution. Equation~\eqref{splitshots} requires correct
+spin labels only on singles. Either label is allowed on holes and doubles.
+
+\lead{Sampling}
+For a list of $n$ shots and each integer $0\le r\le80$, estimate
+the corresponding tail probability $p$ in \eqref{splitshots} by its
+fraction $\widehat p$ among all $\binom n2$ pairs. These pairs overlap.
+Instead, randomly permute the list and form $h=\lfloor n/2\rfloor$
+disjoint pairs. Conditional on the list their expected fraction is
+$\widehat p$, so Jensen's inequality gives
+\[
+    \Exp\exp(t h\widehat p)\le (1-p+p\ee^t)^h .
+\]
+Indeed, before conditioning, the disjoint comparisons are independent.
+Optimizing over $t<0$ gives
+$\Prb(\widehat p\le a)\le\exp[-h\,d(a\Vert p)]$ for $a<p$,
+where $d$ is binary relative entropy in natural units.
+
+Use the upper endpoint $p_+\ge\widehat p$ satisfying
+$h\,d(\widehat p\Vert p_+)=\ln(486/0.05)$, taking $p_+=1$ for
+$\widehat p=1$. A union bound over $6\times81$ endpoints lets us minimize
+the sum of the two upper limits over $r$ after seeing the data.
+
+\lead{Order check}
+Lag-one correlations of singles counts are $-0.007$ and $0.451$ in the
+colder and warmer lists. Split each list in file order, giving any extra
+shot to the first half. The colder up-spin estimates are $0.983$ and
+$0.981$. In the warmer list the mean singles count changes from $68.43$
+to $70.52$. File order need not be chronological. This check cannot
+establish independence. We quote sampling limits only for the colder
+group, keeping its original share of the error budget.
+
+\lead{Detector sensitivity}
+In a classical readout model for the same occupations, let $W$ count erroneous spin labels on singles and false single detections on
+defects, summed over both images. Then $b\ge D-R-W$ for the observed
+counts. If $\Prb(W>k)\le\delta$, replace $D\le r$ in \eqref{splitshots}
+by $D\le r+k$ and subtract $\delta$ from the bound. For example, allowing
+four such errors on the colder data gives a lower limit of $0.912-\delta$
+from up images at $r=25$. The archive alone does not calibrate $\delta$
+or exclude drift between settings.
+\leaf
+
+
+\renewcommand{\headtext}{References}
+\begingroup
+\linespread{1.196}\small\selectfont
+\phantomsection\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{5.2pt}
+\setlength{\parskip}{0pt}
+\raggedright
+
+\bibitem{kim}
+Y. Kim, A. Lavasani and S. Vijay,
+Persistent topological negativity in a high-temperature mixed state,
+\doi{10.1103/66pk-1byg}{Phys. Rev. B \textbf{112}, L060304 (2025)}.
+
+\bibitem{garratt}
+S. J. Garratt and M. McGinley,
+Entanglement and private information in many-body thermal states,
+\doi{10.1103/mgjv-2p73}{Phys. Rev. Lett. \textbf{136}, 100802 (2026)}.
+
+\bibitem{negari}
+A.-R. Negari, L. A. Lessa and S. Sahu,
+Symmetry enforcing entanglement at high temperatures,
+\doi{10.1103/rckt-3lfm}{Phys. Rev. A \textbf{114}, 022458 (2026)}.
+
+\bibitem{bath}
+B. Debecker et al., Generating multipartite entanglement via
+structured-bath engineering, \arx{2610.38807} (2026).
+
+\bibitem{bennett}
+C. H. Bennett, D. P. DiVincenzo, J. A. Smolin and W. K. Wootters,
+Mixed-state entanglement and quantum error correction,
+\doi{10.1103/PhysRevA.54.3824}{Phys. Rev. A \textbf{54}, 3824--3851 (1996)}.
+
+\bibitem{devetak}
+I. Devetak and A. Winter, Distillation of secret key and entanglement from
+quantum states,
+\doi{10.1098/rspa.2004.1372}{Proc. R. Soc. A \textbf{461}, 207--235 (2005)}.
+
+\bibitem{vedral}
+V. Vedral and M. B. Plenio, Entanglement measures and purification
+procedures, \doi{10.1103/PhysRevA.57.1619}{Phys. Rev. A \textbf{57}, 1619--1633 (1998)}.
+
+\bibitem{chsh}
+J. F. Clauser, M. A. Horne, A. Shimony and R. A. Holt,
+Proposed experiment to test local hidden-variable theories,
+\doi{10.1103/PhysRevLett.23.880}{Phys. Rev. Lett. \textbf{23}, 880--884 (1969)}.
+
+\bibitem{gall}
+M. Gall, N. Wurz, J. Samland, C. F. Chan and M. K\"ohl,
+Competing magnetic orders in a bilayer Hubbard model with ultracold atoms,
+\doi{10.1038/s41586-020-03058-x}{Nature \textbf{589}, 40--43 (2021)}.
+Methods also available in \arx{2310.18204}.
+
+\bibitem{gallData}
+M. Gall et al., \href{https://osf.io/u9wj6/}{Data repository} for Ref.~\cite{gall},
+Open Science Framework, \href{https://osf.io/download/nvjwy/}{\texttt{NewSpinCorrDataForFigure2.csv}}
+(30 July 2020), columns \texttt{tperp\_t}, \texttt{C00} and \texttt{C00\_Err}.
+
+\bibitem{chiu}
+C. S. Chiu et al., String patterns in the doped Hubbard model,
+\doi{10.1126/science.aav3587}{Science \textbf{365}, 251--256 (2019)}.
+
+\bibitem{chiuData}
+C. Chiu et al., Data for Ref.~\cite{chiu},
+\doi{10.7910/DVN/1CSVBV}{Harvard Dataverse, V4 (2019)}.
+Images \doi{10.7910/DVN/1CSVBV/IL1VBO}{\texttt{cold\_D0.pkl}} and
+\doi{10.7910/DVN/1CSVBV/LOVMLL}{\texttt{hot\_D0.pkl}} and the two parameter files.
+
+\bibitem{clock}
+R. Finkelstein et al., Universal quantum operations and ancilla-based
+read-out for tweezer clocks,
+\doi{10.1038/s41586-024-08005-8}{Nature \textbf{634}, 321--327 (2024)}.
+
+\bibitem{davies}
+E. B. Davies, Markovian master equations,
+\doi{10.1007/BF01608389}{Commun. Math. Phys. \textbf{39}, 91--110 (1974)}.
+
+\bibitem{bartlett}
+S. D. Bartlett and H. M. Wiseman,
+Entanglement constrained by superselection rules,
+\doi{10.1103/PhysRevLett.91.097903}{Phys. Rev. Lett. \textbf{91}, 097903 (2003)}.
+
+\bibitem{zeng}
+S. Zeng, Thermal activation of divergent distillable entanglement under
+non-Abelian strong symmetry, \arx{2607.12710} (2026).
+
+\bibitem{mo}
+S. Mo, E. Altman and S. J. Garratt,
+Thermal entanglement transitions from strong $\mathrm{SU}(2)$ symmetry,
+\arx{2610.00826} (2026).
+
+\bibitem{peres}
+A. Peres, Separability criterion for density matrices,
+\doi{10.1103/PhysRevLett.77.1413}{Phys. Rev. Lett. \textbf{77}, 1413--1415 (1996)}.
+
+\clearpage
+\bibitem{ppt}
+M. Horodecki, P. Horodecki and R. Horodecki,
+Separability of mixed states: necessary and sufficient conditions,
+\doi{10.1016/S0375-9601(96)00706-2}{Phys. Lett. A \textbf{223}, 1--8 (1996)}.
+
+\bibitem{hoeffding}
+W. Hoeffding, Probability inequalities for sums of bounded random variables,
+\doi{10.1080/01621459.1963.10500830}{J. Am. Stat. Assoc. \textbf{58}, 13--30 (1963)}.
+
+\bibitem{gour}
+G. Gour, I. Marvian and R. W. Spekkens,
+Measuring the quality of a quantum reference frame: The relative entropy
+of frameness, \doi{10.1103/PhysRevA.80.012307}{Phys. Rev. A \textbf{80}, 012307 (2009)}.
+
+\bibitem{ma}
+Z. Ma, C. Han, Y. Meir and E. Sela,
+Symmetric inseparability and number entanglement in charge-conserving mixed
+states, \doi{10.1103/PhysRevA.105.042416}{Phys. Rev. A \textbf{105}, 042416 (2022)}.
+
+\bibitem{anshu}
+A. Anshu, S. Arunachalam, T. Kuwahara and M. Soleimanifar,
+Sample-efficient learning of interacting quantum systems,
+\doi{10.1038/s41567-021-01232-0}{Nat. Phys. \textbf{17}, 931--935 (2021)}.
+
+\bibitem{chen}
+C.-F. Chen, A. Anshu and Q. T. Nguyen,
+Learning quantum Gibbs states locally and efficiently, \arx{2504.02706} (2025).
+
+\bibitem{berg}
+T. Bergamaschi, The stationarity test: a framework for learning quantum
+many-body systems from their thermal states, \arx{2610.01074} (2026).
+
+\bibitem{lr}
+E. H. Lieb and D. W. Robinson, The finite group velocity of quantum
+spin systems, \doi{10.1007/BF01645779}{Commun. Math. Phys. \textbf{28}, 251--257 (1972)}.
+
+\bibitem{nsy}
+B. Nachtergaele, R. Sims and A. Young, Lieb--Robinson bounds, the
+spectral flow, and stability of the spectral gap for lattice fermion systems,
+\doi{10.1090/conm/717/14443}{Contemp. Math. \textbf{717} (2018)}, \arx{1705.08553}.
+
+\bibitem{arad}
+I. Arad, T. Kuwahara and Z. Landau, Connecting global and local energy
+distributions in quantum spin models on a lattice,
+\doi{10.1088/1742-5468/2016/03/033301}{J. Stat. Mech. (2016) 033301}.
+
+\bibitem{shadows}
+H.-Y. Huang, R. Kueng and J. Preskill, Predicting many properties of a
+quantum system from very few measurements,
+\doi{10.1038/s41567-020-0932-7}{Nat. Phys. \textbf{16}, 1050--1057 (2020)}.
+
+\bibitem{bakshi}
+A. Bakshi, A. Liu, A. Moitra and E. Tang, High-temperature Gibbs states
+are unentangled and efficiently preparable, \arx{2403.16850} (2024).
+
+\bibitem{putterman}
+H. Putterman, A. Zlokapa and J. Cotler,
+When quantum thermal states look classical, \arx{2607.28536} (2026).
+
+\bibitem{ramkumar}
+A. Ramkumar, Y. Cai, Y. Tong and J. Jiang,
+High-temperature fermionic Gibbs states are mixtures of Gaussian states,
+\arx{2505.09730} (2025).
+
+\bibitem{helstrom}
+C. W. Helstrom, \textit{Quantum Detection and Estimation Theory}
+(Academic Press, New York, 1976).
+
+\bibitem{winter}
+A. Winter, Tight uniform continuity bounds for quantum entropies:
+conditional entropy, relative entropy distance and energy constraints,
+\doi{10.1007/s00220-016-2609-8}{Commun. Math. Phys. \textbf{347}, 291--313 (2016)}.
+
+\bibitem{azuma}
+K. Azuma, Weighted sums of certain dependent random variables,
+\doi{10.2748/tmj/1178243286}{Tohoku Math. J. \textbf{19}, 357--367 (1967)}.
+
+\end{thebibliography}
+\endgroup
+\end{document}

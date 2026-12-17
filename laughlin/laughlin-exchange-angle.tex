@@ -1,0 +1,1424 @@
+% Standalone source. Run pdflatex twice (or latexmk -pdf).
+% The figures and bibliography are included here.
+% Each \leaf starts a new page at a natural break in the proof.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[sc]{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{microtype}
+\usepackage[letterpaper,textwidth=6.13in,textheight=8.90in,top=1.10in,
+  headheight=15pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{fancyhdr,booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks,bookmarksnumbered,pdfauthor={},
+  pdftitle={Laughlin quasiholes on the sphere have exchange angle pi/3 at filling 1/3},
+  pdfsubject={A microscopic derivation for the spherical V1 Hamiltonian with two point pins}]{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape\rightmark}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.32pt}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\quad #1}}
+\renewcommand{\subsectionmark}[1]{}
+\setlength{\parindent}{1.13em}
+\setlength{\parskip}{2.1pt}
+\setlength{\emergencystretch}{1.2em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{3pt plus 2pt}
+\setlength{\belowdisplayshortskip}{6pt plus 2pt minus 1pt}
+\linespread{1.033}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\newtheoremstyle{plainmath}{7pt}{7pt}{\normalfont}{}{\bfseries}{.}{.55em}{}
+\theoremstyle{plainmath}
+\newtheorem*{main}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{prop}[lemma]{Proposition}
+\newcommand{\step}[1]{\par\addvspace{6pt}\noindent\textbf{#1.}\enspace\ignorespaces}
+\newcommand{\leaf}{\par\clearpage}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathcal F}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\E}{\mathcal E}
+\newcommand{\z}{\mathbf z}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\di}{\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\Expect}[1]{\langle #1\rangle}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv\kern.22em #1}}
+\newcommand{\hx}[1]{\href{https://hexagonmath.org/#1}{Hexagon\kern.22em #1}}
+\newcommand{\oa}{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Laughlin quasiholes on the sphere have\\[3pt]
+exchange angle \(\boldsymbol{\pi/3}\) at filling \(\boldsymbol{1/3}\)\par}
+\end{center}
+\vspace{3pt}
+\noindent
+\textbf{Abstract.}
+We derive the exchange phase of two Laughlin quasiholes from the
+Schr\"odinger evolution of \(N\) electrons on the sphere. Two point
+potentials pin the holes. We compare an exchange along opposite
+semicircles with one hole making the full turn while the other stays
+outside the circle. For fixed paths, large \(N\) and duration \(T\ge CN\),
+the ratio of return amplitudes differs from \(e^{\ii\pi/3}\) by at most
+\(C(N/T+e^{-c\sqrt N})\). We prove a gap with both pins present and
+derive the deficit of one third of an electron at each pin by force
+balance. The accompanying Lean proof includes OpenAI's theorem
+on the unpinned gap.
+
+\section{Two ways to trace a circle}\label{sec:experiment}
+To place a quasihole at \(a\) in a Laughlin state, multiply the electron
+polynomial by \(z_i-a\) for each electron \(i\). With two holes at \(a\)
+and \(b\) the polynomial is
+\begin{equation}\label{eq:wave}
+ \Phi_{a,b}(\z)=
+ \prod_{i<j}(z_j-z_i)^3\prod_{i=1}^N(z_i-a)(z_i-b).
+\end{equation}
+Exchanging \(a\) and \(b\) leaves this expression unchanged. How, then,
+can the exchange give a phase? The polynomial specifies a line of states.
+To compare vectors on this line at different times, we must say how
+the electrons evolve.
+
+Take \(N\) spin-polarized electrons in the lowest Landau level on the
+round sphere with flux \(q=3(N-1)+2\). In stereographic coordinates let
+\[
+ H(a,b)=H_q+n_a+n_b .
+\]
+Here \(H_q\) is Haldane's \(V_1\) interaction, with coefficient one for
+each pair projector of relative angular momentum one. Each pin \(n_a\)
+is the occupation of the normalized coherent orbital at \(a\).
+Section~\ref{sec:model} gives the matrices.
+
+Fix \(0<r<R\). For \(0\le s\le1\), the two paths are
+\begin{equation}\label{eq:paths}
+ \begin{aligned}
+  \text{exchange}\quad & (a,b)=(r e^{\ii\pi s},-r e^{\ii\pi s}),\\
+  \text{control}\quad & (a,b)=(r e^{2\pi\ii s},R).
+ \end{aligned}
+\end{equation}
+In each run normalize \eqref{eq:wave} at \(s=0\), solve
+\(\ii u'(s)=T H(a(s),b(s))u(s)\) in units with \(\hbar=1\), and record
+\(\ip{u(0)}{u(1)}\). The inner product is linear in the second slot.
+Write \(x\) for the exchange amplitude and \(y\) for the control amplitude.
+
+\begin{main}
+For each \(0<r<R\) there are \(c,C>0\) such that for all sufficiently
+large \(N\) and every \(T\ge CN\) the amplitudes exist, are unique, and satisfy
+\begin{equation}\label{eq:main}
+ |y|\ge \tfrac12,\qquad
+ \left|\frac{x}{y}-e^{\ii\pi/3}\right|
+ \le C\left(\frac NT+e^{-c\sqrt N}\right).
+\end{equation}
+Thus \(x/y\to e^{\ii\pi/3}\) as \(N\to\infty\) whenever \(T/N\to\infty\).
+\end{main}
+
+\leaf
+\pdfbookmark[2]{What the control removes}{control}
+\subsection*{What the control removes}
+Both runs trace the same oriented circle, once in two semicircles and
+once in a single turn. To tell them apart, follow the difference \(a-b\).
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  track/.style={line width=.72pt,line cap=round},
+  tip/.style={-{Latex[length=2.2mm,width=1.6mm]},line width=.72pt}]
+ \node at (0,1.32) {Positions \(a,b\)};
+ \node at (4.35,1.32) {Difference \(a-b\)};
+ \node at (8.1,1.32) {Change of argument};
+ \node[anchor=east] at (-1.63,0) {\textit{Exchange}};
+ \node[anchor=east] at (-1.63,-2.15) {\textit{Control}};
+ \foreach \y in {0,-2.15}{
+   \draw[thin] (-.065,\y) -- (.065,\y) (0,\y-.065) -- (0,\y+.065);
+   \node[below=1pt] at (0,\y) {\scriptsize \(0\)};
+ }
+ \draw[track] (.82,0) arc (0:180:.82);
+ \draw[track,dash pattern=on 3pt off 2pt] (-.82,0) arc (180:360:.82);
+ \draw[tip] (78:.82) arc (78:102:.82);
+ \draw[tip] (258:.82) arc (258:282:.82);
+ \fill (.82,0) circle (2pt) node[right=2pt] {\(r\)};
+ \draw[track,fill=white] (-.82,0) circle (2.2pt) node[left=1.5pt] {\(-r\)};
+ \begin{scope}[shift={(0,-2.15)}]
+  \draw[track] (0,0) circle (.82);
+  \draw[tip] (78:.82) arc (78:102:.82);
+  \draw[tip] (258:.82) arc (258:282:.82);
+  \fill (.82,0) circle (2pt) node[right=1pt] {\(r\)};
+  \draw[track,fill=white] (1.64,0) circle (2.2pt) node[right=1pt] {\(R\)};
+ \end{scope}
+ \begin{scope}[shift={(4.35,-.41)}]
+  \draw[track] (1.23,0) arc (0:180:1.23);
+  \draw[tip] (82:1.23) arc (82:98:1.23);
+  \draw[thin] (-.065,0)--(.065,0) (0,-.065)--(0,.065);
+  \node[below=1pt] at (0,0) {\scriptsize \(0\)};
+  \fill (1.23,0) circle (1.7pt) node[below=2pt] {\scriptsize \(2r\)};
+  \draw[track,fill=white] (-1.23,0) circle (1.8pt) node[below=2pt] {\scriptsize \(-2r\)};
+ \end{scope}
+ \begin{scope}[shift={(3.98,-2.15)}]
+  \draw[track] (0,0) circle (.615);
+  \draw[tip] (77:.615) arc (77:103:.615);
+  \fill (.615,0) circle (1.7pt);
+  \draw[thin] (-.06,0)--(.06,0) (0,-.06)--(0,.06);
+  \node[below=1pt] at (0,0) {\scriptsize \(-R\)};
+  \draw[thin] (1.165,0)--(1.295,0) (1.23,-.065)--(1.23,.065);
+  \node[below=1pt] at (1.23,0) {\scriptsize \(0\)};
+ \end{scope}
+ \node at (8.1,0) {\large \(+\pi\)};
+ \node at (8.1,-2.15) {\large \(0\)};
+\end{tikzpicture}
+\end{center}
+\noindent
+{\small\textbf{Figure 1.} On the left, the filled and open dots mark
+the starts of \(a\) and \(b\), drawn for \(R=2r\). In the middle, at
+a smaller scale, the control circle misses the origin for every \(R>r\).\par}
+
+\step{The two phases}
+The unit vector \(\psi=\Phi_{a,b}/\norm{\Phi_{a,b}}\) returns to itself on either
+path. The angle acquired by parallel transport is the integral of the
+Berry connection \(\A=\ii\ip{\psi}{\di\psi}\) in this choice of phase.
+Section~\ref{sec:angle} gives, up to exponentially small error,
+\begin{equation}\label{eq:preview}
+ \A=-\Big(N+\tfrac13\Big)\big(\eta(a)+\eta(b)\big)
+       +\tfrac13\,\di\arg(a-b),\qquad
+ \eta(w)=\frac{\im(\bar w\dd w)}{1+|w|^2}.
+\end{equation}
+Here \(\di\arg w=\im(\di w/w)\), so a branch of the argument need
+never be chosen. The first term contains the magnetic and curvature contributions.
+Its integral is the same in both runs. By Figure~1 the second term
+gives a difference of \(\pi/3\). For instance, at \(r=1\) the leading
+return amplitudes are \((-1)^N\) and \((-1)^Ne^{-\ii\pi/3}\).
+Each alternates in sign while their ratio has a limit.
+
+\step{The question behind the coefficient}
+When a pin moves, only the density near it responds appreciably.
+We prove this using the gap and locality. The force equation for a
+distant electron then fixes the number of electrons missing near each
+pin. This deficit is the coefficient of \(\di\arg(a-b)\).
+The final step bounds the error in replacing finite-time motion by
+parallel transport.
+
+\step{Related work}
+Laughlin's state \cite{Laughlin}, Haldane's sphere \cite{Haldane}
+and the Berry-phase argument of Arovas, Schrieffer and Wilczek
+\cite{ASW} underlie the question. For the geometric terms see
+\cite{ESGA} and \cite[Appendix E]{CLW}.
+
+For the same two pinned quasiholes, Peng \cite[Thm.~1.1]{Peng}
+obtains a gap by computing the rank of a low-energy projection at
+opposite poles and finds the charge by a dilation identity. Peng's
+formula retains a curvature correction after subtraction of the
+magnetic phase. Here we project the adjoint of one annihilation operator and
+compute the charge by a flux integral. Comparing two motions cancels
+the entire geometric term at fixed angular separation, leaving a Berry
+angle with error exponentially small in \(\sqrt N\).
+
+\leaf
+\section{The Hamiltonian and its zero modes}\label{sec:model}
+\subsection{Orbitals, pins and pair projectors}
+
+We measure angles on the unit sphere and write \(\sigma\) for
+area divided by \(4\pi\). A point is a unit spinor
+\((u,v)\in\C^2\) up to phase, with \(z=v/u\) in the affine chart. If \(\theta(x,y)\) is angular distance,
+the half-chord \(h\) and our distance \(d_N\) in magnetic units are
+\begin{equation}\label{eq:chord}
+ h(x,y)=\sin\frac{\theta(x,y)}2
+ =\frac{|z-w|}{\sqrt{(1+|z|^2)(1+|w|^2)}},\qquad
+ d_N(x,y)=\sqrt N\,h(x,y).
+\end{equation}
+Thus a fixed angular separation grows like \(\sqrt N\) in the
+distance relevant to locality. Our choice of scale makes
+\(V=N\sigma\) give mass \(s^2\) to a ball of \(d_N\)-radius \(s\le\sqrt N\).
+Indeed, the area fraction of a cap of angular radius \(\theta\) is
+\(\sin^2(\theta/2)\).
+
+At flux \(q\) the one-electron space \(U_q\) has orthonormal basis
+\(\binom qj^{1/2}u^{q-j}v^j\), \(0\le j\le q\). Thus the filling is \(N/(q+1)=1/3\).
+We work temporarily with all particle numbers in \(\F_q=\bigoplus_{n=0}^{q+1}\bigwedge^n U_q\).
+Write \(c_j\) for annihilation in orbital \(j\). On an increasing wedge
+it deletes \(j\) with sign \((-1)^{\#\{i<j\ {\rm occupied}\}}\), or gives
+zero if \(j\) is absent. With \(\{A,B\}=AB+BA\), we have
+\(\{c_i,c_j\}=0\) and \(\{c_i,c_j^*\}=\delta_{ij}I\).
+
+\step{Evaluation}
+With \(x\) of coordinate \(z\), put
+\begin{equation}\label{eq:field}
+ A(z)=\sum_{j=0}^q\sqrt{\binom qj}\,z^j c_j,\qquad
+ C_x=\frac{A(z)}{(1+|z|^2)^{q/2}},\qquad n_x=C_x^*C_x.
+\end{equation}
+The binomial theorem gives \(\{C_x,C_x^*\}=I\), so \(n_x\) is a
+projection. A change of spinor phase leaves it unchanged. On the
+\(N\)-electron sector the affine polynomial of a vector \(v\) is
+\[
+ F_v(\z)=\ip{\varnothing}{A(z_N)\cdots A(z_1)v},
+\]
+where \(\varnothing\) denotes the vacuum. Basis wedges give determinants
+of distinct monomials. Thus this map identifies the sector with all
+alternating polynomials of degree at most \(q\) in each variable.
+
+\step{Pair rows}
+Group pairs of orbital indices by their sum \(k\). For \(1\le k<2q\)
+define
+\begin{align}
+ B_{q,k}&=\sum_{\substack{0\le i<j\le q\\i+j=k}}
+ a_{q,k}(i,j)c_jc_i,\qquad
+ a_{q,k}(i,j)=(j-i)\sqrt{\frac{\binom qi\binom qj}{q\binom{2q-2}{k-1}}},\label{eq:rows}\\
+ H_q&=\sum_{k=1}^{2q-1}B_{q,k}^*B_{q,k}.\label{eq:H}
+\end{align}
+The vectors \(B_{q,k}^*\varnothing\) have disjoint supports. Each
+has norm one by the binomial identity
+\(\sum_{i<j,\,i+j=k}(j-i)^2\binom qi\binom qj=q\binom{2q-2}{k-1}\),
+proved in Appendix~\ref{app:pin}.
+
+\leaf
+\subsection{Why a pair zero has order three}
+
+Rotate the first two orbitals to a point \(x\). Denote the corresponding
+annihilators by \(C_x,D_x\), choosing their phases locally.
+In the spinor tensor power, the first orbital has all \(q\) factors
+equal. The second is the normalized sum obtained by replacing one
+factor by its orthogonal partner. The pair \(D_x C_x\) is a rotation
+of \(c_1c_0\), which removes the highest weight vector of pair spin
+\(q-1\).
+
+Differentiate the coefficient vector of \(A(z)\) and project off the
+vector itself. The resulting derivative has norm
+\(\sqrt q(1+|z|^2)^{q/2-1}\). To see this, differentiate the kernel
+\(\{A(z),A(w)^*\}=(1+z\bar w)^q\) in \(z,\bar w\) and subtract the
+parallel part.
+Normalizing gives \(D_x\). Since \(C_x^2=0\), the
+parallel part drops out of the product. Up to a phase,
+\begin{align*}
+ D_x C_x
+ &=\frac{A'(z)A(z)}{\sqrt q\,(1+|z|^2)^{q-1}}\\
+ &=\sum_{k=1}^{2q-1}
+   \sqrt{\binom{2q-2}{k-1}}\,
+   \frac{z^{k-1}}{(1+|z|^2)^{q-1}}B_{q,k}.
+\end{align*}
+Since the powers of \(z\) are independent, the rows span the same
+space as the rotation orbit, namely the spin-\((q-1)\) summand.
+Averaging over \(\arg z\) kills cross terms. Since
+\(|z|^2/(1+|z|^2)\) is uniform on \([0,1]\) under \(\sigma\), each
+remaining squared coefficient integrates to \(1/(2q-1)\). We obtain
+the local form of the same interaction \cite[Eq.~(3.16)]{stability},
+\begin{equation}\label{eq:coherent}
+ H_q=(2q-1)\int (D_x C_x)^*D_x C_x\dd\sigma(x).
+\end{equation}
+
+\step{The zero line}
+The energy of \(v\) vanishes exactly when all the rows annihilate it.
+By the expansion above, this says \(A'(z)A(z)v=0\) for all \(z\).
+Evaluating the remaining electrons gives
+\[
+ \left.\partial_{z_2}F_v(z_1,z_2,\ldots)\right|_{z_2=z_1}=0 .
+\]
+Conversely this derivative tests every remaining coefficient. In the
+variables \((z_1+z_2)/2\) and \(z_2-z_1\), antisymmetry makes the
+polynomial odd in the second variable. The derivative removes its
+linear term. We therefore have a cubic zero at every electron pair.
+
+Likewise \(C_a v=0\) says that \(F_v\) vanishes whenever one electron
+is at \(a\). For distinct \(a,b\), all the linear factors in
+\eqref{eq:wave} are pairwise nonassociate primes. Their product, with
+the indicated powers, divides any zero mode of \(H(a,b)\). It uses up
+all \(3(N-1)+2\) degrees in every electron variable and satisfies
+every constraint. Hence in this sector the kernel is exactly the line
+spanned by \(\Phi_{a,b}\). We use the same symbol for the polynomial
+and its vector.
+
+We still need a lower bound on the next eigenvalue as \(N\) grows.
+
+\step{The unpinned gap}
+Write \(Z=\ker H_q\) on the full Fock space. We use the theorem
+of OpenAI \cite[Thm.~1.1]{gap}, in the normalization
+of \cite[Thm.~2.2]{stability}. For all sufficiently large \(q\),
+\begin{equation}\label{eq:gap}
+ H_q^2\ge\tfrac1{25} H_q,\qquad
+ \dist(v,Z)^2\le25\ip{v}{H_q v}\quad (v\in\F_q).
+\end{equation}
+The second assertion follows by diagonalizing \(H_q\). We use the
+first at two adjacent fluxes \(q,q-1\). We need all particle numbers
+because a single annihilation changes that number.
+
+\leaf
+\section{Adding the second pin}\label{sec:pin}
+
+\begin{prop}\label{prop:gap}
+For some \(d_0,g>0\), whenever \(N\) is sufficiently large and
+\(d_N(a,b)\ge d_0\), the spectrum of \(H(a,b)\) on \(\F_q\) lies in
+\(\{0\}\cup[g,\infty)\).
+\end{prop}
+Adding a positive operator can lift some zero modes by arbitrarily
+little. Consider two projections onto lines meeting at a small
+angle \(\theta>0\). On the plane they span, the eigenvalues of
+their sum are \(1+\cos\theta\) and \(1-\cos\theta\). Both projections
+have gap one and their commutator tends to zero, yet the sum
+develops a small positive eigenvalue.
+
+The annihilators give us more information. An exact anticommutation
+relation will tell us where to use an approximate one.
+
+Every \(C_x\) commutes with the pair rows, so it maps \(Z\) into \(Z\).
+Set \(L_x=C_x|_Z\). Its adjoint on \(Z\) is \(L_x^*=P_Z C_x^*|_Z\),
+where \(P_Z\) denotes orthogonal projection. We need two estimates.
+The one-pin estimate of \cite[Lemmas 4.1 and 5.2]{stability}, proved
+from \eqref{eq:gap} in Appendix~\ref{app:pin}, gives a uniform \(K\ge1\)
+such that
+\begin{equation}\label{eq:single}
+ \dist(w,\ker L_x)\le K\norm{L_x w}\qquad(w\in Z).
+\end{equation}
+The second estimate uses the gap only at \(q\).
+In Section~\ref{sec:local} we will prove
+\begin{equation}\label{eq:mixed}
+ \norm{\{L_a,L_b^*\}}\le C e^{-c d_N(a,b)}=:\varepsilon.
+\end{equation}
+The relation \(\{L_a,L_b\}=0\) holds \emph{exactly}, even for nearby pins.
+
+\begin{proof}[Proof of Proposition~\ref{prop:gap}]
+Put \(F=\ker L_a\) inside \(Z\). We want \eqref{eq:single} for
+\(L_b\) restricted to \(F\). The useful direction is to test its adjoint
+on the actual range. If \(y=L_b w\) with \(w\in F\), then
+\(L_a y=-L_b L_a w=0\). Hence
+\[
+ \norm{(I-P_F)L_b^*y}
+ \le K\norm{L_aL_b^*y}
+ =K\norm{\{L_a,L_b^*\}y}
+ \le K\varepsilon\norm y .
+\]
+On \(\ran L_b\), the adjoint \(L_b^*\) is bounded below by \(1/K\)
+by \eqref{eq:single}, since an operator and its adjoint have the same
+nonzero singular values. Thus for large enough \(d_0\),
+\[
+ \norm{P_F L_b^*y}\ge (K^{-1}-K\varepsilon)\norm y
+ \ge (2K)^{-1}\norm y .
+\]
+But \(P_F L_b^*=(L_b|_F)^*\), and \(y\) was arbitrary in the range
+of \(L_b|_F\). Applying the singular value argument again gives
+\[
+ \dist(w,F\cap\ker L_b)\le2K\norm{L_b w}\qquad(w\in F).
+\]
+
+For arbitrary \(v\) put \(E=\ip v{H(a,b)v}^{1/2}\).
+First project onto \(Z\), then onto \(F\). By \eqref{eq:gap},
+\(\norm{v-P_Zv}\le 5E\), so
+\(\norm{L_a P_Zv}\le \norm{C_a v}+5E\le 6E\). Hence
+\[
+ \dist(v,F)\le 5E+6KE,\qquad
+ \norm{L_b P_Fv}\le E+\dist(v,F).
+\]
+Applying the restricted estimate to \(P_Fv\) gives
+\(\dist(v,F\cap\ker L_b)\le CE\). This intersection is \(\ker H(a,b)\)
+by positivity. The bound follows by diagonalization.
+\end{proof}
+
+\leaf
+\section{Locality in the lowest Landau level}\label{sec:local}
+\subsection{Propagation of a single field}
+
+The difficulty in \eqref{eq:mixed} is the projection \(P_Z\). We will
+recover it by averaging the time evolution of a creation operator.
+The same argument will later control the response of the density.
+
+Fix \(H=H_q\) or \(H=H(a,b)\), with the pins stationary, and put
+\(\tau_t(O)=e^{\ii tH}Oe^{-\ii tH}\).
+A field at \(x\) means \(C_x,D_x\) or either adjoint. These fields have
+norm one. The following is a Lieb--Robinson estimate
+\cite{LR,NSY} directly in the coherent orbitals. See also
+\cite{BD,stability} for locality in continuum systems.
+
+\begin{lemma}\label{lem:cone}
+For fields \(F_x,G_y\), with constants independent of \(N\),
+\begin{equation}\label{eq:cone}
+ \norm{\{\tau_t(F_x),G_y\}}\le C e^{v|t|-d_N(x,y)},\qquad
+ \norm{[H,F_x]}\le C .
+\end{equation}
+For even products of at most four fields on either side, the same
+propagation estimate holds for the ordinary commutator with the
+minimum distance between the two lists of centers.
+\end{lemma}
+
+\begin{proof}
+At time zero the anticommutator is a scalar. Write \(h=h(x,y)\)
+and \(p=\sqrt{1-h^2}\). The absolute overlaps of the two orbital
+types at \(x\) and \(y\) are
+\[
+ p^q,\qquad \sqrt q\,h p^{q-1},\qquad
+ \big|p^2-(q-1)h^2\big|p^{q-2}.
+\]
+Indeed, expand the spinor tensor products of Section~\ref{sec:model}.
+For two excited orbitals the changed slots either coincide or differ.
+As \(q=3N-1\), all three bounds are at most \(C e^{-c d_N(x,y)^2}\).
+
+By \eqref{eq:coherent} we integrate products of two or four fields at
+one center \(z\) against
+\(\mu=(2q-1)\sigma\) with a unit atom added for each pin.
+Commuting this product past \(F_x\) contracts one factor by the
+equal-time anticommutator. For example,
+\[
+ [F_1F_2,F_x]=F_1\{F_2,F_x\}-\{F_1,F_x\}F_2 .
+\]
+What remains in each term is an odd product of at most three fields
+at \(z\). Even with an extra weight the coefficients obey
+\[
+ \sup_x\int e^{-c d_N(x,z)^2+d_N(x,z)}\dd\mu(z)\le C,
+\]
+since \(h(x,z)^2\) is uniform on \([0,1]\) under \(\sigma\).
+This proves the second bound in \eqref{eq:cone}.
+
+Fix \(G_y\) and let \(M(t)\) be the supremum of
+\(e^{d_N(x,y)}\norm{\{\tau_t(F_x),G_y\}}\) over \(x,F_x\).
+Differentiate the anticommutator using
+\(\di\tau_t(F_x)/\di t=\ii\tau_t([H,F_x])\).
+Anticommuting an evolved odd product past \(G_y\) gives at most
+three terms, each bounded by \(e^{-d_N(z,y)}M(t)\) before integration.
+The triangle inequality and the weighted integral above give
+\(M(t)\le C+C\int_0^t M(s)\dd s\) for \(t\ge0\).
+The supremum is finite for each \(N\). Gronwall's inequality
+gives \eqref{eq:cone} for \(t\ge0\), and the same proof with
+\(-t\) gives the other half.
+The product rule now gives the bound for even products.
+\end{proof}
+
+\leaf
+\subsection{Extracting the zero frequency}\label{sec:filter}
+
+A ground state has zero energy. Every excitation has energy at least
+\(g>0\), where \(g\) is the gap bound for the Hamiltonian in use.
+We want an average that keeps the constant part of a signal while
+damping all frequencies \(|\omega|\ge g\). We also need the average
+to respect the growth bound in \eqref{eq:cone}.
+
+For \(v>0\) as in \eqref{eq:cone} and \(\lambda\ge0\), put
+\begin{equation}\label{eq:filter}
+ (\mathcal K_\lambda f)(t)
+ =2v\int_0^\infty e^{-(2v+\lambda)s} f(t+s)\dd s .
+\end{equation}
+Only finite sums of exponentials occur. Equivalently,
+\(u=\mathcal K_\lambda f\) is the bounded solution of
+\(u'=(2v+\lambda)u-2vf\), as one sees by differentiating
+\eqref{eq:filter}. The Lean proof uses this differential equation.
+Two estimates explain the choice of \(2v\).
+
+\begin{itemize}
+\item If \(\norm{f(t)}\le A e^{vt}\) for \(t\ge0\), the averaged
+signal is bounded by \(2A e^{vt}\). Thus \(k\) averages cost at most
+\(2^k\) in the propagation bound.
+\item On \(e^{\ii\omega t}\) one average multiplies by
+\[
+ p_\lambda(\omega)=\frac{2v}{2v+\lambda-\ii\omega},\qquad
+ |p_\lambda(\omega)|\le
+ \frac{2v}{\sqrt{4v^2+g^2}}=:\xi<1\quad (|\omega|\ge g).
+\]
+At \(\lambda=0\) the constant signal is unchanged.
+\end{itemize}
+For a distance \(d\), take \(k=\lfloor\alpha d\rfloor\) with
+\(0<\alpha<1/\log 2\).
+Then both \(2^k e^{-d}\) and \(\xi^k\) are \(O(e^{-c d})\).
+Here and below \(c,C>0\) may change between estimates.
+This balance is the reason to stop after a finite number of averages.
+At \(\lambda=0\), sending \(k\) to infinity for fixed \(d\) would
+give the exact projection while losing control of the spatial decay.
+
+\step{Proof of \eqref{eq:mixed}}
+Use the unpinned Hamiltonian and let \(d=d_N(a,b)\).
+Apply \(\mathcal K_0^k\) to \(t\mapsto\tau_t(C_b^*)\) and evaluate
+at zero, calling the result \(J\). By linearity, the propagation
+bound passes through the average,
+\[
+ \norm{\{C_a,J\}}\le C\,2^k e^{-d}.
+\]
+On \(w\in Z\), the time evolution in the average acts only on the
+left, so
+\[
+ Jw=p_0(H_q)^k C_b^*w,\qquad
+ \norm{Jw-P_Z C_b^*w}\le \xi^k\norm w
+\]
+by \eqref{eq:gap}, with \(g=1/25\). Both \(w\) and \(C_a w\) belong
+to \(Z\). We can therefore make this substitution in \emph{both}
+terms of the anticommutator and conclude
+\[
+ \norm{L_aL_b^*w+L_b^*L_aw}
+ \le (C\,2^k e^{-d}+2\xi^k)\norm w .
+\]
+This proves \eqref{eq:mixed} and, with the one-pin estimate, the
+uniform gap in Proposition~\ref{prop:gap}.
+
+We next apply the same averaging to the pinned Hamiltonian.
+Motion of a pin involves the inverse of an excitation energy. The
+shift \(\lambda\) in \eqref{eq:filter} will let us recover both this
+inverse and the equal-time correlation from a single estimate.
+
+\leaf
+\subsection{Extracting an inverse and a correlation}\label{sec:sine}
+
+Work now in the \(N\)-electron sector. Let \(\psi\) be its normalized
+zero mode, \(P_\omega\) the spectral projections of \(H(a,b)\), and
+\[
+ G=\sum_{\omega>0}\omega^{-1}P_\omega .
+\]
+All positive energies are at least \(g>0\).
+Use \(\Expect{O}=\ip\psi{O\psi}\). Take self-adjoint, number-preserving
+observables \(U,W\) of bounded norm with
+\[
+ \norm{[U,\tau_t(W)]}\le C e^{-d+v|t|}.
+\]
+Think of \(U\) as a measurement and \(W\) as the perturbation at
+distance \(d\). We claim that
+\begin{align}
+ \big|\re\Expect{U G W}\big|&\le C e^{-cd},\label{eq:inverse}\\
+ \big|\re\Expect{U W}-\Expect{U}\Expect{W}\big|&\le C e^{-cd}
+      \quad\text{if also }\norm{[H,W]}\le C.\label{eq:cluster}
+\end{align}
+The second estimate is an exponential clustering bound
+\cite{HK,NS}. The first will control the change of a local
+expectation when we displace a distant pin.
+
+Put \(z_\omega=\re\Expect{U P_\omega W}\). Cauchy--Schwarz gives
+\(\sum|z_\omega|\le\norm U\norm W\). Taking the odd part in time
+isolates the real coefficients,
+\[
+ f(t)=\frac{\Expect{[U,\tau_t(W)-\tau_{-t}(W)]}}{4\ii}
+     =\sum_{\omega>0} z_\omega\sin(\omega t).
+\]
+In particular \(|f(t)|\le C e^{-d+v|t|}\). For \(\lambda\ge0\) consider
+\[
+ J(\lambda)=\sum_{\omega>0}z_\omega
+        \frac{\omega}{\lambda^2+\omega^2}.
+\]
+The fraction is the imaginary part of \((\lambda-\ii\omega)^{-1}\).
+The finite geometric sum gives
+\[
+ \frac1{\lambda-\ii\omega}
+ =\frac1{2v}\sum_{j=1}^k p_\lambda(\omega)^j
+   +\frac{p_\lambda(\omega)^k}{\lambda-\ii\omega}.
+\]
+Multiply by \(z_\omega\), sum over \(\omega>0\) and take imaginary
+parts. The first term gives
+\((2v)^{-1}\sum_{j=1}^k(\mathcal K_\lambda^j f)(0)\), bounded
+by \(C2^ke^{-d}\). The remainder costs at most \(C\xi^k/g\). The choice of \(k\) above gives
+\(\sup_{\lambda\ge0}|J(\lambda)|\le C e^{-cd}\).
+At zero this proves \eqref{eq:inverse}.
+
+To remove the inverse, integrate from \(0\) to \(M\). This gives
+\(\sum_{\omega>0}z_\omega\arctan(M/\omega)\).
+Replacing the arctangent by \(\pi/2\) costs at most
+\[
+ \frac1M\sum_{\omega>0}\omega|z_\omega|
+ \le\frac{\norm{U\psi}\,\norm{[H,W]\psi}}M,
+\]
+since \(H\psi=0\). Take \(M=e^{cd/2}\) and decrease \(c\).
+The zero-frequency term is \(\Expect U\Expect W\) by uniqueness in
+this sector. This proves \eqref{eq:cluster}.
+
+\leaf
+\section{The density seen by a moving hole}\label{sec:density}
+\subsection{From a quantum state to a probability law}
+
+We now use the same vector in two ways. Its energy lets us apply
+the locality estimates. Its polynomial gives an exact formula for
+the force on any one electron.
+
+Write \(x_i\) for the positions of the electrons. Identify \(a,b\)
+with the corresponding points on the sphere and set
+\[
+ \mathcal W_{a,b}(\mathbf x)=
+ \prod_{i<j}h(x_i,x_j)^6
+ \prod_{i=1}^N h(x_i,a)^2 h(x_i,b)^2,\qquad
+ \Z(a,b)=\int\mathcal W_{a,b}\dd\sigma^{\otimes N}.
+\]
+The probability law of the electron positions in \(\psi\) is
+\begin{equation}\label{eq:gibbs}
+ \di\mathbb P_{a,b}=\Z(a,b)^{-1}\mathcal W_{a,b}\dd\sigma^{\otimes N}.
+\end{equation}
+This is Laughlin's plasma analogy \cite{Laughlin}, here an exact
+identity. The electric force used below refers to this logarithmic gas.
+The quantum pair interaction is still \eqref{eq:H}.
+In the convention in which the electron pair potential is
+\(-\log h\), the inverse temperature of the gas is six. The
+connection between a quantum gap and plasma correlations at this
+temperature was raised explicitly in \cite[p.~7]{BL}.
+
+\step{Checking the factors}
+By orthogonality, the integral of
+\(|F_v(\z)|^2\prod_i(1+|z_i|^2)^{-q}\) against \(\sigma^{\otimes N}\)
+is \(N!\norm v^2/(q+1)^N\). Each basis determinant gives \(N!\)
+surviving terms, with a factor \(1/(q+1)\) per orbital.
+In \(\mathcal W_{a,b}\), formula \eqref{eq:chord} gives each electron
+\(3(N-1)+2=q\) powers of its metric denominator and each pin \(N\).
+Consequently
+\begin{equation}\label{eq:norm}
+ \norm{\Phi_{a,b}}^2
+ =\frac{(q+1)^N}{N!}\,
+    (1+|a|^2)^N(1+|b|^2)^N\Z(a,b).
+\end{equation}
+Normalizing the electron law cancels the two pin factors, whereas
+differentiating the norm in the pin positions keeps them.
+
+\step{Counting electrons}
+Use \(\di V=N\dd\sigma\), so the mean density is one.
+Let \(\rho,\rho_2\) be the densities of the expected counts of electrons
+and of ordered pairs of distinct electrons, relative to \(V,V\otimes V\).
+They integrate to \(N\) and \(N(N-1)\). With \(m=(q+1)/N=3\),
+\begin{equation}\label{eq:counts}
+ \rho(x)=m\Expect{n_x},\qquad
+ \rho_2(x,y)=m^2\Expect{C_x^* C_y^* C_y C_x}.
+\end{equation}
+Indeed, hold one or two variables fixed in the determinant integral
+and apply the same identity to the remaining vector. The factorial
+ratio counts the choices of the fixed electrons. Thus
+\(0\le\rho\le3\) and \(0\le\rho_2\le9\), even at short distances.
+
+For example, the density of the first electron relative to \(\sigma\) is
+\[
+ \frac{(q+1)^N}{N!}
+ \frac{(N-1)!}{(q+1)^{N-1}}\norm{C_x\psi}^2
+ =\frac{q+1}{N}\Expect{n_x}.
+\]
+Counting all \(N\) electrons and changing measure to \(V\) cancel
+one another.
+
+\leaf
+\subsection{Two consequences of the gap}
+
+Write \(\rho_1=\rho\). Let \(X\) denote \(x\) for \(j=1\) and
+\((x,y)\) for \(j=2\). We measure derivatives in the \emph{angular}
+metric, so the pin moves through one radian per unit time.
+The constants are uniform under the separation condition of
+Proposition~\ref{prop:gap}.
+
+\begin{prop}\label{prop:response}
+With \(d_N(a,X)\) the least distance from \(a\) to a point of \(X\),
+\begin{align}
+ |\rho_2(x,y)-\rho(x)\rho(y)|&\le C e^{-c d_N(x,y)},\label{eq:factor}\\
+ \norm{\di_a\rho_j(X)}&\le C\sqrt N\, e^{-c d_N(a,X)}.
+ \label{eq:remote}
+\end{align}
+The second bound also holds for the pin at \(b\).
+\end{prop}
+
+\begin{proof}
+For \eqref{eq:factor}, use \eqref{eq:cluster} with \(U=n_x,W=n_y\).
+Lemma~\ref{lem:cone} supplies the commutator estimates by the product
+rule. To put the operators in the order of \eqref{eq:counts}, write
+\[
+ n_x n_y=C_x^* C_y^* C_y C_x+C_x^*\{C_x,C_y^*\}C_y .
+\]
+The last term has norm at most
+\((1-h(x,y)^2)^{q/2}\), which decays as a Gaussian in \(d_N(x,y)\).
+The first term is self-adjoint, so the real part suffices.
+
+For \eqref{eq:remote}, move \(a\) and write \(W=\dot n_a\).
+Choose a unit spinor \(u\) over the path with
+\(\ip u{\dot u}=0\). Such a choice is obtained by removing the
+component of the velocity along the phase circle. At unit angular
+speed, \(\norm{\dot u}=1/2\). In the derivative of \(u^{\otimes q}\)
+the \(q\) terms with a single changed slot are orthogonal. Thus
+\(\dot C_a\) is a multiple of \(D_a\) of modulus \(\sqrt q/2\),
+and
+\[
+ W=\dot C_a^* C_a+C_a^*\dot C_a
+\]
+is a sum of two local products with coefficients \(O(\sqrt N)\).
+The factor \(\sqrt N\) records the speed in magnetic units.
+
+Use the observable \(U\) on the right of \eqref{eq:counts}, including
+its numerical factor. Differentiating \(H\psi=0\) gives
+\((I-P_0)\dot\psi=-G W\psi\). The component along \(\psi\) is a pure
+phase derivative and drops out. We obtain
+\[
+ \frac{\di}{\di s}\Expect U=-2\re\Expect{U G W}.
+\]
+Apply \eqref{eq:inverse} to \(U,W/\sqrt N\) and use
+Lemma~\ref{lem:cone}. The two observation points need not be close
+to one another. Only their distances from the moving pin enter.
+\end{proof}
+
+Estimate \eqref{eq:factor} alone will not control the force integral.
+The correlation can be large near \(x=y\), precisely where the force
+kernel is singular. We will use \eqref{eq:remote} to cancel that part.
+
+To see why the two-point response is useful, fix \(x\) far from both
+pins and let \(y\) be near \(x\). As \(y\) turns about \(x\), their
+distance stays constant. Rotational invariance lets us hold the pair
+fixed instead and rotate the remote pins. The two-point response then
+says that the correlation, however large, has almost no angular
+variation.
+
+\leaf
+\section{One third of an electron}\label{sec:force}
+\subsection{Force balance away from the pins}
+
+We want the electron deficit at each of two separate pins on the
+finite sphere. For charge at a common pole in a planar limit allowing
+weak disorder, see Goel \cite[Thm.~1.3]{Goel}.
+
+Fix a small angle \(\delta>0\) with \(\theta(a,b)\ge 12\delta\).
+We can do this uniformly on both paths in \eqref{eq:paths}.
+Indeed, the half-chords satisfy
+\[
+ h_{\rm ex}=\frac{2r}{1+r^2},\qquad
+ h_{\rm ctl}\ge\frac{R-r}{\sqrt{(1+r^2)(1+R^2)}} .
+\]
+From now on \(\E_N\) denotes any scalar, vector or form of norm at
+most \(C e^{-c\sqrt N}\), with constants allowed to depend on
+\(\delta\). Fixed powers of \(N\) can be absorbed by decreasing \(c\).
+
+For \(x\ne y\), write \(K_y(x)=\di_x\log h(x,y)^2\). Its norm
+\(\cot(\theta(x,y)/2)\) is integrable against area, uniformly in \(x\).
+Differentiate the first marginal of \eqref{eq:gibbs} in \(x\), away
+from the pins, to obtain the first Yvon--Born--Green equation
+for this gas (see \cite{Martin} for the screening sum rules),
+\begin{equation}\label{eq:force}
+ \di\rho(x)=\rho(x)\big(K_a(x)+K_b(x)\big)
+           +3\int K_y(x)\rho_2(x,y)\dd V(y).
+\end{equation}
+Each pin contributes one power of \(h^2\) and each other electron
+contributes three. The ordered density counts the choices of that electron. The
+original weight is smooth even on the diagonals, so the differentiation
+can be made before dividing out any chord factors.
+
+\step{A distant observer}
+Suppose \(x\) is at angular distance at least \(3\delta\) from each pin.
+Replacing \(\rho_2\) by \(\rho\otimes\rho\) in the force integral makes
+only an exponentially small error,
+\begin{equation}\label{eq:stress}
+ \int K_y(x)\big(\rho_2(x,y)-\rho(x)\rho(y)\big)\dd V(y)=\E_N .
+\end{equation}
+Outside the cap of radius \(\delta\) around \(x\), use
+\eqref{eq:factor}. Inside it, rotate \(y\) about \(x\). By invariance
+of \eqref{eq:gibbs}, the same change is obtained by rotating the pins
+backwards. Both stay at least \(2\delta\) from \(x,y\).
+By \eqref{eq:remote} the expression in parentheses changes by
+\(\E_N\). Replace it by its circular average. The error costs at most
+\(O(N)\E_N\), still \(\E_N\), while the average contributes zero
+because the field turns through a full circle. In other words,
+the singularity is integrable, and only the angular variation of
+the correlation can produce a net force.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  ring/.style={dash pattern=on 2.1pt off 2pt,line width=.5pt}]
+ \draw[ring] (0,0) circle (1.07);
+ \foreach \t in {0,60,...,300}{
+   \fill (\t:1.07) circle(1.7pt);
+   \draw[-{Latex[length=1.9mm,width=1.3mm]},line width=.65pt]
+     (\t:.98)--(\t:.46);
+ }
+ \fill (0,0) circle(1.8pt) node[below=0pt,inner sep=2pt]{\(x\)};
+ \node[right=2pt] at (1.07,0) {\(y\)};
+ \begin{scope}[shift={(6.25,0)}]
+  \draw[ring] (0,0) circle (1.07);
+  \foreach \t in {30,90,...,330}{
+    \draw[thin] (\t:1.07) -- (3.05,0);
+    \fill (\t:1.07) circle(1.7pt);
+  }
+  \fill (0,0) circle(1.8pt) node[left=1pt]{\(a\)};
+  \draw[-{Latex[length=2.3mm,width=1.65mm]},line width=1.05pt]
+     (0,0)--(2.92,0);
+  \fill (3.05,0) circle(1.8pt) node[right=2pt]{\(x\)};
+ \end{scope}
+ \node at (0,-1.47) {Average about the observer};
+ \node at (7.38,-1.47) {Average about a pin};
+\end{tikzpicture}
+\end{center}
+{\small\noindent\textbf{Figure 2.} A uniform ring produces zero field at
+its center. At an exterior point it acts as if its mass were at the
+center. The dots sample a continuous ring.\par}
+
+\leaf
+\subsection{Measuring the mass of each hole}\label{sec:charge}
+
+Let \(B_a,B_b\) be the two angular caps of radius \(\delta\).
+Outside these caps \(\di\rho=\E_N\). Indeed, move the observation
+point by a rotation and rotate both pins back instead. Their speeds
+are bounded for a unit angular velocity, so \eqref{eq:remote} applies.
+Any two exterior points can be joined there by a path of bounded
+length, detouring along a boundary circle if necessary. Thus
+\(\rho=\rho_*+\E_N\) outside the caps for a common constant \(\rho_*\).
+As \(\int\rho\dd\sigma=1\) and \(\rho\le3\), we have \(\rho_*\ge1/2\)
+for small enough \(\delta\) and large \(N\).
+
+Inside \(B_a\), rotating the test point about \(a\) moves only
+the distant pin \(b\) in the opposite description. Hence
+\(\rho-\rho_*\) equals its circular average up to \(\E_N\).
+Doing the same at \(b\) gives
+\begin{equation}\label{eq:radial}
+ \rho=\rho_*+p_a+p_b+\E_N,\qquad
+ Q_j=\int p_j\dd V \quad(j=a,b),
+\end{equation}
+where \(p_j\) is radial about \(j\) and supported in \(B_j\).
+The \(Q_j\) are signed changes in electron number.
+
+\step{A spherical shell}
+Outside \(B_a\), the field of \(p_a\) is exactly \(Q_a K_a(x)\).
+In a chart centered at \(a\), a ring of coordinate radius \(t<|z|\)
+satisfies
+\[
+ \frac1{2\pi}\int_0^{2\pi}\log h(z,t e^{\ii u})^2\dd u
+   =\log h(z,0)^2-\log(1+t^2).
+\]
+This is the mean-value property for \(\log|z-w|\) as a function of
+\(w\). Take the real differential in \(z\) and integrate over rings. The antipode follows by continuity. A constant density produces
+zero field by symmetry.
+
+Insert \eqref{eq:stress} and \eqref{eq:radial} into \eqref{eq:force}
+and divide by \(\rho(x)\). On the circles of angular radius \(3\delta\)
+about either pin we obtain
+\begin{equation}\label{eq:residue}
+ e_a K_a(x)+e_b K_b(x)=\E_N,\qquad e_j=1+3Q_j.
+\end{equation}
+Each residue \(e_j\) is the sum of a unit source and the field
+coefficient of the electrons displaced around it. A flux measurement
+separates the two residues.
+
+\step{Flux through the two circles}
+Let \(\alpha=\sin^2(3\delta/2)\) be the fraction of the sphere inside
+one such circle. The outward flux of \(K_y\), divided by \(4\pi\), is
+\(1-\alpha\) for an inside source and \(-\alpha\) for an outside
+source. Indeed, the spherical Laplacian of \(\log h(x,y)^2\) is \(-1\)
+away from \(y\), since
+\(\sin\theta\,\partial_\theta\log\sin^2(\theta/2)=1+\cos\theta\).
+The same identity gives a limiting flux of \(4\pi\) on a small circle
+about \(y\). Applying the divergence theorem to \eqref{eq:residue} gives
+\[
+ e_a-\alpha(e_a+e_b)=\E_N,\qquad
+ e_b-\alpha(e_a+e_b)=\E_N.
+\]
+Since \(2\alpha<1\), both residues are exponentially small. Therefore
+\begin{equation}\label{eq:charge}
+ Q_a=-\tfrac13+\E_N,\qquad Q_b=-\tfrac13+\E_N,\qquad
+ \rho_*=1+\frac{2}{3N}+\E_N .
+\end{equation}
+The last equality follows by integrating \eqref{eq:radial}. The
+reference density matters here. The missing electron number is
+measured against the bulk \(\rho_*\). Replacing it by the global mean
+one would lose an order-one contribution in a cap of fixed angle.
+
+\leaf
+\section{From the missing charge to the exchange angle}\label{sec:angle}
+\subsection{A derivative of the normalization}
+
+The force that we have just measured with an electron can also be
+measured with a pin. Differentiate the integral defining \(\Z\) in
+the position of \(a\). Since each factor \(h(x_i,a)^2\) has a double
+zero, the apparent pole of the logarithmic derivative is harmless.
+We obtain
+\[
+ \di_a\log\Z(a,b)=\int K_y(a)\rho(y)\dd V(y).
+\]
+The uniform part of the density gives zero. So does \(p_a\), because
+its center is the observation point. The other profile \(p_b\) gives
+\(Q_b K_b(a)\) by the shell identity. The remainder in
+\eqref{eq:radial} costs \(O(N)\E_N\). Interchanging the two pins gives
+the other component, and \eqref{eq:charge} yields
+\begin{equation}\label{eq:screen}
+ \di\log\Z(a,b)=-\tfrac13\,\di\log h(a,b)^2+\E_N.
+\end{equation}
+This is where the derivative matters. A small error in \(\log\Z\)
+could have a large derivative. We obtained \eqref{eq:screen} by
+differentiating the exact integral before making any approximation.
+The same need to control derivatives of a normalization arises in
+the tracer problem of \cite{LLR,tracers}. Here the pin coordinates
+are prescribed parameters.
+
+\step{A quarter turn}
+Write \(\Phi=\Phi_{a,b}\), \(\psi=\Phi/\norm\Phi\).
+The Berry connection \cite{Berry} acts on a tangent vector
+\(v=(v_a,v_b)\) by
+\begin{equation}\label{eq:sign}
+ \A(v)=\ii\ip{\psi}{\di\psi(v)}
+ =-\frac{\im\ip{\Phi}{\di\Phi(v)}}{\norm\Phi^2}
+ =\tfrac12\,\big(\di\log\norm\Phi^2\big)(\ii v).
+\end{equation}
+Indeed, normalization removes the real part of the inner product.
+The last equality follows from holomorphicity,
+\(\di\Phi(\ii v)=\ii\di\Phi(v)\). This quarter turn converts the
+radial field into an angular phase.
+
+Substitute \eqref{eq:screen} in the exact norm formula
+\eqref{eq:norm} and expand the chord in \eqref{eq:chord}. This gives
+\[
+ \di\log\norm\Phi^2
+ =\Big(N+\tfrac13\Big)\di\log\!\big((1+|a|^2)(1+|b|^2)\big)
+ -\tfrac13\,\di\log|a-b|^2+\E_N .
+\]
+For a single coordinate \(w\) the two identities we need are
+\[
+ \tfrac12\big(\di\log(1+|w|^2)\big)(\ii v)=-\frac{\im(\bar w v)}{1+|w|^2},
+ \qquad
+ \tfrac12\big(\di\log|w|^2\big)(\ii v)=-\im(v/w).
+\]
+Apply the second to \(w=a-b\) with velocity \(v_a-v_b\).
+This proves \eqref{eq:preview} with error \(\E_N\) on the compact
+part of the chart used by the two paths.
+
+On a circle \(w=re^{\ii t}\), one has
+\(\eta(w)=r^2\dd t/(1+r^2)\). Its total integral for the two
+pins is \(2\pi r^2/(1+r^2)\) in either run.
+During exchange \(a-b=2r e^{\ii\pi s}\). During the control \(a-b\)
+stays in the open left half-plane. The path lengths in the chart
+are fixed, so the two integrals of the error remain \(\E_N\).
+Writing \(\gamma\) for the integral of \(\A\) along a path, we find
+\begin{equation}\label{eq:angle}
+ \gamma_{\rm ex}-\gamma_{\rm ctl}=\pi/3+\E_N .
+\end{equation}
+
+\leaf
+\subsection{The error at finite speed}\label{sec:time}
+
+We finish the proof of the theorem. For either path, let
+\(H(s)=H(a(s),b(s))\) on the \(N\)-electron sector.
+The paths are smooth and have a fixed positive minimum angular
+separation. Proposition~\ref{prop:gap} applies throughout for large
+\(N\). The linear Schr\"odinger equation has a unique solution for
+each initial vector, preserving norm and particle number because \(H\)
+is self-adjoint and number preserving. A constant initial phase
+multiplies the entire solution by that phase and leaves the amplitude
+unchanged.
+
+\step{Following the line}
+The normalized section \(\psi(s)\) given by \eqref{eq:wave} returns
+to itself even on exchange, since its two pin factors commute. Put
+\[
+ w(s)=\exp\!\left(\ii\int_0^s
+   \A_{(a(t),b(t))}(\dot a(t),\dot b(t))\dd t\right)\psi(s).
+\]
+Then \(\ip w{\dot w}=0\) and \(w(1)=e^{\ii\gamma}w(0)\).
+The instantaneous energy is zero, so there is no dynamical phase.
+We compare this parallel transport to the exact solution \(u\) with
+\(u(0)=w(0)\), following the adiabatic argument of \cite{Kato}.
+
+Only the pins move. Along these fixed paths
+\[
+ \norm{\dot H}\le C\sqrt N,\qquad \norm{\ddot H}\le CN.
+\]
+For the first bound use the horizontal spinor calculation in
+Section~\ref{sec:density}. For the second, differentiating a tensor
+power twice gives \(q\) terms with one second derivative, of total
+norm \(O(q)\), and \(O(q^2)\) terms with two first derivatives.
+Distinct pairs of changed slots are orthogonal, so their sum also
+has norm \(O(q)\). Apply the product rule to \(C_a^*C_a\)
+and \(C_b^*C_b\) to obtain the claimed bounds.
+
+Let \(P\) project onto \(w\) and \(G=(H+P)^{-1}-P\).
+The gap bounds \(G\) uniformly. Differentiating \(Hw=0\) gives
+\(\dot w=-G\dot H w\), hence \(\norm{\dot w}+\norm{\dot P}=O(\sqrt N)\).
+Differentiation of the inverse gives \(\norm{\dot G}=O(\sqrt N)\)
+and then \(\norm{\ddot w}=O(N)\).
+
+\step{The correction}
+Since \(HG\dot w=\dot w\), the first-order error cancels in
+\[
+ (\ii\partial_s-TH)\left(w+\frac{\ii}{T}G\dot w\right)
+       =-\frac1T\,\partial_s(G\dot w).
+\]
+If \(e\) is the difference between an exact and approximate solution
+and \(f=(\ii\partial_s-TH)e\), then
+\(\norm{e(1)}\le\norm{e(0)}+\int_0^1\norm{f(s)}\dd s\).
+This follows by differentiating \((\norm e^2+\epsilon)^{1/2}\)
+and letting \(\epsilon\downarrow0\). In our case the residual is
+\(O(N/T)\), and the endpoint corrections cost \(O(\sqrt N/T)\).
+Hence \(\norm{u(1)-w(1)}\le CN/T\).
+
+In particular \(x=e^{\ii\gamma_{\rm ex}}+O(N/T)\) and
+\(y=e^{\ii\gamma_{\rm ctl}}+O(N/T)\). For \(T\ge CN\) with \(C\)
+large, \(|y|\ge1/2\). Consequently
+\[
+ \left|\frac xy-e^{\ii(\gamma_{\rm ex}-\gamma_{\rm ctl})}\right|
+ \le 2\left(|x-e^{\ii\gamma_{\rm ex}}|+|y-e^{\ii\gamma_{\rm ctl}}|\right).
+\]
+Together with \eqref{eq:angle}, this proves \eqref{eq:main}. \hfill\(\square\)
+
+\leaf
+\appendix
+\section{The cost of one pin}\label{app:pin}
+\subsection{Deleting an orbital}
+
+We prove \eqref{eq:single} by the adjacent-flux comparison of
+\cite[Lemmas 4.1 and 5.2]{stability}. We give the version used in
+the formalization, with an algebraic smoothing of the coefficients.
+Rotate the pin to \(z=0\), so \(C_x=c_0\). Write \(V_0=\ker c_0\)
+for the subspace with orbital zero empty, and \(F=V_0\cap Z\).
+We claim that, uniformly in \(q\),
+\begin{equation}\label{eq:vacant}
+ \dist(w,F)\le C\norm{Bw}\quad (w\in V_0),\qquad
+ Bw=(B_{q,k}w)_{3\le k<2q}.
+\end{equation}
+Use the Hilbert direct sum norm. Rows \(1,2\) vanish on \(V_0\),
+so \(\norm{Bw}^2=\ip w{H_qw}\).
+
+\step{Why this suffices}
+Take \(u\in Z\) and set \(w=(I-n_0)u\), where \(n_0=c_0^*c_0\).
+In a pair row, only the term removing orbital zero can fail to
+commute with \(n_0\). Since \(B_{q,k}u=0\),
+\[
+ B_{q,k}w=-[B_{q,k},n_0]u
+ =\begin{cases}
+  -a_{q,k}(0,k)c_k c_0u & 1\le k\le q,\\
+  0 & q<k<2q .
+ \end{cases}
+\]
+In particular the first two right-hand sides vanish as well. Thus
+\[
+ \norm{Bw}^2
+ =\sum_{k=1}^q |a_{q,k}(0,k)|^2\norm{c_k c_0 u}^2
+ \le 4\norm{c_0u}^2 .
+\]
+In fact the coefficient squares sum to \(2(2q-1)/(q+1)\). This
+is the occupation of orbital zero summed over an orthonormal basis
+of the pair-spin space. The summed one-body density matrix is scalar
+by rotation invariance and irreducibility, with trace \(2(2q-1)\).
+Now \(\dist(u,F)^2=\norm{c_0u}^2+\dist(w,F)^2\), proving the reduction.
+
+\step{The adjacent flux}
+Relabel orbital \(i\ge1\) as \(i-1\) to identify \(V_0\) isometrically
+with \(\F_{q-1}\). Let \(B^-\) be the column at flux \(q-1\), matching
+row \(k-2\) there to row \(k\) here.
+
+For example, when \(q\ge5\), row \(5\) originally removes one of
+\((0,5),(1,4),(2,3)\). The first pair disappears on \(V_0\). After
+relabeling, the two surviving pairs are \((0,3),(1,2)\), precisely
+the pairs in row \(3\) at flux \(q-1\).
+
+The pairs now match, but their coefficients change. For
+\(1\le i<j\le q\), \(i+j=k\),
+\begin{equation}\label{eq:shift}
+ a_{q-1,k-2}(i-1,j-1)
+ =a_{q,k}(i,j)\frac{\sqrt{ij}}{r_k},\qquad
+ r_k^2=\frac{q(k-1)(k-2)}{2(2q-3)} .
+\end{equation}
+Use \(\binom{q-1}{i-1}=(i/q)\binom qi\) in \eqref{eq:rows}.
+In particular \(r_k\ge k/6\). By \eqref{eq:gap} at \(q-1\), every
+nonzero singular value of \(B^-\) is at least \(1/5\).
+
+The multiplier in \eqref{eq:shift} varies strongly near the deleted
+orbital. We will replace \(B^-\) by a nearby column \(\widetilde B\)
+that is also a well-conditioned change of variables from \(B\).
+Comparing columns lets us sum squared row errors without paying a
+factor for the number of electrons.
+
+\leaf
+\subsection{A change of variables that works in every sector}
+
+The factor \(\sqrt{ij}\) in \eqref{eq:shift} separates into a weight
+for each occupied orbital. This suggests a diagonal change of basis.
+The problem is that multiplying \(\sqrt i\) over all occupied indices
+can give a factor of \(\sqrt{q!}\). We smooth the weights so they approach one
+for large \(i\), and compensate with a single scalar for each row.
+
+For \(M\ge1\) set
+\[
+ s_i=\frac{\sqrt{i(i+2M)}}{i+M},\qquad
+ t_k=\frac{(k+2M)^2}{2(k+4M)},\qquad
+ \widetilde a_k(i,j)=a_{q,k}(i,j)\frac{t_k s_i s_j}{r_k}.
+\]
+This defines \(\widetilde B\) on \(V_0\). In the next subsection
+we prove
+\begin{equation}\label{eq:cost}
+ \norm{\widetilde B-B^-}^2\le C M^{-1/2}.
+\end{equation}
+
+\step{The kernel and its complement}
+Let \(S\) multiply the occupation vector \(I\subset\{1,\ldots,q\}\)
+by \(\prod_{i\in I}s_i\). Moving \(S\) across two annihilators gives
+\[
+ B_{q,k} S=(r_k/t_k)\,S\widetilde B_k
+ \quad\text{on } V_0 .
+\]
+Thus \(S\ker\widetilde B=\ker B\).
+The same argument with \(s_i\) replaced by \(\sqrt i\) and
+\(t_k\) by \(1\) identifies \(\ker B^-\) with \(\ker B\).
+In particular \(B^-\) and \(\widetilde B\) have the same rank.
+
+Choose \(M\) so large that \(\norm{\widetilde B-B^-}\le1/10\).
+By the variational characterization of singular values, every
+positive singular value of \(\widetilde B\) is at least \(1/10\).
+Here the rank equality matters. It rules out tiny new singular values
+arising from the kernel.
+
+The advantage of \(s_i\) over \(\sqrt i\) is uniform control of the
+inverse on full Fock space. Indeed,
+\[
+ s_i^{-2}=1+\frac{M^2}{i(i+2M)},\qquad
+ \norm S\le1,\qquad
+ \norm{S^{-1}}\le \exp\!\left(\frac{M^2}{2}\sum_{i=1}^\infty i^{-2}\right).
+\]
+The exclusion principle enters exactly here. Each index can occur
+at most once. Since \(t_k/r_k\le C_M\), for \(w=Su\) we obtain
+\[
+ \dist(w,\ker B)\le \dist(u,\ker\widetilde B)
+ \le 10\norm{\widetilde B u}\le C_M\norm{Bw}.
+\]
+As \(M\) is fixed independently of \(q\), this gives \eqref{eq:vacant}.
+
+\step{Cancellation in a row}
+To prove \eqref{eq:cost}, put \(\Delta=j-i\) and
+\(\ell_M=\Delta^2/(k+2M)^2\). Direct simplification gives
+\[
+ \frac{t_k s_i s_j}{\sqrt{ij}}
+ =\frac{\sqrt{1-\ell_{2M}}}{1-\ell_M}.
+\]
+This ratio is between \(1\) and \(1/(1-\ell_M)\). Also
+\(t_k s_i s_j\le k\). For \(k\ge2M\) use \(t_k\le k/2+M\). For smaller
+\(k\) use \(\ell_M\le1/4\) and \(\sqrt{ij}\le k/2\). Multiplying
+the ratio bound by \(1-\ell_M\) now gives
+\[
+ 0\le t_k s_i s_j-\sqrt{ij}\le t_k s_i s_j\,\ell_M\le k\ell_M.
+\]
+
+\leaf
+\subsection{Why the row errors are summable}
+
+By \eqref{eq:shift} and the last bound, the coefficient error obeys
+\begin{equation}\label{eq:entry}
+ |\widetilde a_k(i,j)-a_{q-1,k-2}(i-1,j-1)|
+ \le \frac{6}{(k+2M)^2}|a_{q,k}(i,j)|\,\Delta^2 .
+\end{equation}
+A bound by the largest possible \(\Delta\) loses too much.
+The typical differences in row \(k\) are at most of order \(\sqrt k\).
+We prove the moment bound we need directly. Compare the more
+detailed profile estimate in \cite[Lemma~3.10]{stability}. For each
+fixed integer \(l\ge0\),
+\begin{equation}\label{eq:mom}
+ \sum_{\substack{0\le i<j\le q\\i+j=k}}
+   |a_{q,k}(i,j)|^2 (j-i)^{2l}\le C_l k^l .
+\end{equation}
+
+\step{A finite summation by parts}
+Allow both orders now. Write
+\(m_i=\binom qi\binom q{k-i}\), \(x_i=k-2i\), and
+\(b_i=(q-i)(k-i)\), setting out-of-range binomials to zero.
+The identities
+\[
+ m_i b_i=m_{i+1}(i+1)(q-k+i+1),\qquad b_i-i(q-k+i)=q x_i
+\]
+give the following formula by a shift of the summation index,
+\[
+ q\sum_i m_i x_i f(x_i)
+ =\sum_i m_i b_i\big(f(x_i)-f(x_i-2)\big).
+\]
+With \(f(x)=x\) we obtain
+\(\sum_i m_i x_i^2=2q\binom{2q-2}{k-1}\)
+by Vandermonde's identity.
+For \(l\ge1\) take \(f(x)=x^{2l+1}-2^{2l}x\).
+The subtraction makes \(f(x)-f(x-2)\) zero at \(x=0\).
+At every other integer its magnitude is at most \(C_l |x|^{2l}\)
+by the mean value theorem. Since \(0\le b_i\le qk\) on the support,
+\[
+ \sum_i m_i x_i^{2l+2}
+ \le 2^{2l}\sum_i m_i x_i^2+C_l k\sum_i m_i x_i^{2l}.
+\]
+Induction and symmetry of the two orders prove \eqref{eq:mom}.
+
+\step{Summing the rows}
+Sum over \(1\le i<j\le q\) with \(i+j=k\). Cauchy--Schwarz gives
+\[
+ \left(\sum |a_{q,k}(i,j)|\,\Delta^2\right)^2
+ \le \left(\sum\frac1{(\sqrt k+\Delta)^2}\right)
+      \left(\sum |a_{q,k}(i,j)|^2\Delta^4(\sqrt k+\Delta)^2\right)
+ \le C k^{5/2}.
+\]
+The first sum is \(O(k^{-1/2})\) since the positive differences are
+distinct. The second is \(O(k^3)\) by \eqref{eq:mom} with \(l=2,3\).
+Each \(c_jc_i\) is a contraction, so \eqref{eq:entry} bounds the squared
+column norm by
+\[
+ \norm{\widetilde B-B^-}^2
+ \le C\sum_{k=3}^{2q-1}\frac{k^{5/2}}{(k+2M)^4}
+ \le C' M^{-1/2}.
+\]
+Splitting at \(k=2M\) gives the last bound and proves
+\eqref{eq:cost}, as required. \hfill\(\square\)
+
+\leaf
+\section{Reading the proof in Lean}\label{app:lean}
+
+Start with \lean{Laughlin/FockExchange.lean}. There
+\lean{Laughlin.Fock.estimate} gives the finite-size bound
+\eqref{eq:main}. The declarations \lean{exchange} and
+\lean{exchange\_limit} in the same namespace provide measurements and
+show convergence for any such measurements. The shortest complete
+example is \lean{Laughlin.Fock.unit\_exchange}. It fixes \(r=1\),
+\(R=2\) and \(T=N^2\) and has no hypotheses.
+
+\step{What counts as a measurement}
+The predicate \lean{Laughlin.Fock.waveRecords} specifies a unit vector
+supported on occupations of size \(N\) throughout the run. It
+requires the polynomial \eqref{eq:wave} up to a nonzero scalar at time
+zero, the matrix differential equation on \([0,1]\), and the initial-to-final
+inner product. It makes no assumption about the energy, the gap or the
+phase. The proof identifies this preparation with the zero line and
+proves preservation of norm and particle number.
+
+\step{Which gap enters}
+The proof uses \lean{OAI.LaughlinFock.thm\_fock}
+from \cite{gap}, included in the project.
+Its row index is \(p=k-1\). With \(i+j=k\) and falling factorials
+\(q^{\underline i}=q!/(q-i)!\), its square-root argument is
+\[
+ \frac{q^{\underline i}q^{\underline j}p!}
+ {q(2q-2)^{\underline p}i!j!}
+ =\frac{\binom qi\binom qj}{q\binom{2q-2}{k-1}} .
+\]
+The remaining factor is \(i-j\) in place of \(j-i\). Thus the row
+changes sign and its adjoint product agrees exactly.
+The formal identity \lean{Laughlin.Occupied.Link.hamiltonian\_eq}
+allows the gap theorem to be applied at \(\gamma=1/25\).
+
+\step{Finding the estimates}
+The table gives entry points in the \lean{Laughlin} directory,
+omitting the extension \lean{.lean}. The text specializes the argument
+to two holes at fixed positive angular separation. In particular,
+Section~\ref{sec:force} can absorb powers of \(N\) in the exponential.
+The formalization also keeps estimates at variable separation.
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}l@{}}
+\toprule
+Step in the proof & Source files \\
+\midrule
+The electron polynomial & \texttt{FockWave}, \texttt{FockMeasurements} \\
+The unpinned gap & \texttt{LinkOperator}, \texttt{LinkGap} \\
+The one-pin comparison & \texttt{SmoothTransfer}, \texttt{VacantPin} \\
+The second pin & \texttt{Pins}, \texttt{PinnedSpectrum} \\
+Propagation and filtering & \texttt{LiebRobinson}, \texttt{SpectralPole}, \texttt{SineMoments} \\
+The two densities & \texttt{Evaluation}, \texttt{Response}, \texttt{NormalOrder} \\
+Force balance and charge & \texttt{Equilibrium}, \texttt{ShellIdentity}, \texttt{Screening} \\
+The connection and the paths & \texttt{BerryEstimate}, \texttt{Braid} \\
+Finite-time exchange & \texttt{Adiabatic}, \texttt{Recorded}, \texttt{FockExchange}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\noindent
+The accompanying project uses Lean 4.24.0. The file \lean{PORT.md}
+documents the adaptation of the OpenAI proof. After building, run
+\lean{lake env lean Inspect.lean} for the exact statements or
+\lean{lake env lean Audit.lean} to check their dependencies.
+The kernel replay in \lean{Replay.lean} starts with an empty
+environment and checks the proof terms, including the numerical
+certificates.
+
+\leaf
+\pdfbookmark[1]{References}{refs}
+\markright{References}
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3.6pt}
+\setlength{\parskip}{0pt}
+\bibitem{ASW}
+D. Arovas, J. R. Schrieffer and F. Wilczek,
+\href{https://doi.org/10.1103/PhysRevLett.53.722}{\emph{Fractional statistics and the quantum Hall effect}},
+Phys. Rev. Lett. \textbf{53} (1984), 722--723.
+
+\bibitem{BD}
+S. Bachmann and G. De Nittis,
+\emph{Lieb--Robinson bounds in the continuum via localized frames},
+\arx{2406.15670} (2024).
+
+\bibitem{Berry}
+M. V. Berry,
+\href{https://doi.org/10.1098/rspa.1984.0023}{\emph{Quantal phase factors accompanying adiabatic changes}},
+Proc. R. Soc. Lond. A \textbf{392} (1984), 45--57.
+
+\bibitem{BL}
+J. Boursier and T. Lebl\'e,
+\emph{Existence of a fluid phase for the two-dimensional one-component plasma},
+\arx{2611.17174} (2026).
+
+\bibitem{CLW}
+T. Can, M. Laskin and P. B. Wiegmann,
+\href{https://arxiv.org/abs/1411.3105}{\emph{Geometry of quantum Hall states: gravitational anomaly and transport coefficients}},
+Ann. Phys. \textbf{362} (2015), 752--794.
+
+\bibitem{ESGA}
+T. Einarsson, S. L. Sondhi, S. M. Girvin and D. P. Arovas,
+\href{https://arxiv.org/abs/cond-mat/9411078}{\emph{Fractional spin for quantum Hall effect quasiparticles}},
+Nucl. Phys. B \textbf{441} (1995), 515--529.
+
+\bibitem{Goel}
+D. Goel, \emph{Laughlin's (1983) one-third fractional quantum Hall phase holds in disordered continua},
+\hx{2612.02446v1} (2026).
+
+\bibitem{Haldane}
+F. D. M. Haldane,
+\href{https://doi.org/10.1103/PhysRevLett.51.605}{\emph{Fractional quantization of the Hall effect: a hierarchy of incompressible quantum fluid states}},
+Phys. Rev. Lett. \textbf{51} (1983), 605--608.
+
+\bibitem{HK}
+M. B. Hastings and T. Koma,
+\href{https://arxiv.org/abs/math-ph/0507008}{\emph{Spectral gap and exponential decay of correlations}},
+Commun. Math. Phys. \textbf{265} (2006), 781--804.
+
+\bibitem{Kato}
+T. Kato,
+\href{https://doi.org/10.1143/JPSJ.5.435}{\emph{On the adiabatic theorem of quantum mechanics}},
+J. Phys. Soc. Japan \textbf{5} (1950), 435--439.
+
+\bibitem{LLR}
+G. Lambert, D. Lundholm and N. Rougerie,
+\href{https://doi.org/10.2140/pmp.2023.4.803}{\emph{Quantum statistics transmutation via magnetic flux attachment}},
+Probab. Math. Phys. \textbf{4} (2023), 803--848.
+
+\bibitem{Laughlin}
+R. B. Laughlin,
+\href{https://doi.org/10.1103/PhysRevLett.50.1395}{\emph{Anomalous quantum Hall effect: an incompressible quantum fluid with fractionally charged excitations}},
+Phys. Rev. Lett. \textbf{50} (1983), 1395--1398.
+
+\bibitem{LR}
+E. H. Lieb and D. W. Robinson,
+\href{https://doi.org/10.1007/BF01645779}{\emph{The finite group velocity of quantum spin systems}},
+Commun. Math. Phys. \textbf{28} (1972), 251--257.
+
+\bibitem{tracers}
+D. Lundholm and N. Rougerie,
+\href{https://doi.org/10.1103/PhysRevLett.116.170401}{\emph{Emergence of fractional statistics for tracer particles in a Laughlin liquid}},
+Phys. Rev. Lett. \textbf{116} (2016), 170401.
+
+\bibitem{Martin}
+P. A. Martin,
+\href{https://doi.org/10.1103/RevModPhys.60.1075}{\emph{Sum rules in charged fluids}},
+Rev. Mod. Phys. \textbf{60} (1988), 1075--1127.
+
+\bibitem{NS}
+B. Nachtergaele and R. Sims,
+\href{https://arxiv.org/abs/math-ph/0506030}{\emph{Lieb--Robinson bounds and the exponential clustering theorem}},
+Commun. Math. Phys. \textbf{265} (2006), 119--130.
+
+\bibitem{NSY}
+B. Nachtergaele, R. Sims and A. Young,
+\href{https://arxiv.org/abs/1705.08553}{\emph{Lieb--Robinson bounds, the spectral flow, and stability of the spectral gap for lattice fermion systems}},
+Contemp. Math. \textbf{717} (2018), 93--115.
+
+\bibitem{gap}
+OpenAI,
+\href{\oa/preprints/A-Fock-space-inequality-and-the-Laughlin-spectral-gap-September-24-2026/A-Fock-space-inequality-and-the-Laughlin-spectral-gap-September-24-2026.pdf}{\emph{A Fock-space inequality and the Laughlin spectral gap}},
+OpenAI Math Release, 24 September 2026.
+\href{\oa/lean/OAI/Analysis/LaughlinFock/Main.lean}{Lean source at revision \texttt{d8a83e95f278}}.
+
+\bibitem{stability}
+OpenAI,
+\href{\oa/preprints/Uniform-Stability-of-the-Spherical-Laughlin-Gap-October-5-2026/uniform-stability-spherical-laughlin-gap.pdf}{\emph{Uniform stability of the spherical Laughlin gap}},
+OpenAI Math Release, 5 October 2026.
+
+\bibitem{Peng}
+X. Peng, \emph{Fractional charge and gapped exchange of two Laughlin quasiholes on the sphere},
+\hx{2612.02462v1} (2026).
+\end{thebibliography}
+\endgroup
+\end{document}

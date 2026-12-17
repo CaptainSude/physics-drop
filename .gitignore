@@ -1,0 +1,11 @@
+# Local paper and analysis builds
+**/__pycache__/
+**/.venv/
+**/build/
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+.DS_Store

@@ -1,0 +1,14 @@
+Imported 1165 modules of the previous Laughlin library.
+Replayed 41 missing declarations of the gap proof against the earlier build.
+Lean accepted the gap proof in all 41 non-internal theorems with a direct gap argument, including 40 in Statistics.
+All 41 statements shared with the new library match after supplying the proved gap.
+Cross-checked two proofs of Laughlin.Occupied.Print.metric.
+Cross-checked two proofs of Laughlin.Bargmann.test_bound.
+Matched all 50668 transitive statement dependencies. Only 2 theorem proof terms differed.
+Imported 1979 modules of the previous Laughlin library.
+Replayed 41 missing declarations of the gap proof against the earlier build.
+Lean accepted the gap proof in all 64 non-internal theorems with a direct gap argument, including 52 in Statistics.
+All 41 statements shared with the new library match after supplying the proved gap.
+Cross-checked two proofs of Laughlin.Occupied.Print.metric.
+Cross-checked two proofs of Laughlin.Bargmann.test_bound.
+Matched all 50668 transitive statement dependencies. Only 2 theorem proof terms differed.
