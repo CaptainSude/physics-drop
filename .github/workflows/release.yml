@@ -1,0 +1,70 @@
+name: Package a release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Draft release tag, e.g. laughlin-v1.0.0 or bilayer-v1.0.0
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  package:
+    name: Attach the PDF, project ZIP and checksums to a draft
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the draft and its source commit
+        id: draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^(laughlin|bilayer)-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "$TAG" --json isDraft,tagName,targetCommitish,assets > "$RUNNER_TEMP/draft.json"
+          rev=$(jq -er --arg tag "$TAG" 'select(.isDraft and .tagName == $tag and (.assets | length == 0)) | .targetCommitish' "$RUNNER_TEMP/draft.json")
+          [[ "$rev" =~ ^[a-f0-9]{40}$ ]]
+          git merge-base --is-ancestor "$rev" HEAD
+          echo "rev=$rev" >> "$GITHUB_OUTPUT"
+      - name: Package only the selected project and check its contents
+        env:
+          TAG: ${{ inputs.tag }}
+          REV: ${{ steps.draft.outputs.rev }}
+        run: |
+          set -euo pipefail
+          project=${TAG%-v*}
+          case "$project" in
+            laughlin) pdf=laughlin-exchange-angle.pdf; sources=lean ;;
+            bilayer) pdf=one-exchange-bit.pdf; sources=research ;;
+            *) exit 1 ;;
+          esac
+          out="$RUNNER_TEMP/dist"
+          mkdir "$out"
+          git archive --format=zip -o "$out/$TAG.zip" "$REV" "$project"
+          git show "$REV:$project/$pdf" > "$out/$pdf"
+          cd "$out"
+          unzip -q "$TAG.zip" -d "$RUNNER_TEMP/check"
+          cmp "$pdf" "$RUNNER_TEMP/check/$project/$pdf"
+          (cd "$RUNNER_TEMP/check/$project/$sources" && sha256sum --quiet -c SHA256SUMS)
+          sha256sum "$pdf" "$TAG.zip" | tee SHA256SUMS
+      - name: Attach and read back the files without publishing the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release upload "$TAG" "$RUNNER_TEMP"/dist/*
+          gh release download "$TAG" --dir "$RUNNER_TEMP/readback"
+          cd "$RUNNER_TEMP/readback"
+          cmp SHA256SUMS "$RUNNER_TEMP/dist/SHA256SUMS"
+          sha256sum -c SHA256SUMS
